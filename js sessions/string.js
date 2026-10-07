@@ -281,7 +281,7 @@ console.log(parseFloat("3.14abcdef")); // 3.14 -> keeps the decimal part
 // Then print it in a safe display form : 98XXXXXX56 (first 2 and last 2 visible)
 // Hint: repeat(), slice(), length
 
-// TASK 6 : Password strength (no if/else yet, just print the checks)
+// TASK 6 : Password strength report
 // Ask for a password and print:
 //   - its length
 //   - is it at least 8 characters        -> compare with >=
@@ -319,7 +319,9 @@ console.log(parseFloat("3.14abcdef")); // 3.14 -> keeps the decimal part
 // TASK 11 : Initials from a full sentence name
 // You have : var full = "mahatma karamchand gandhi";
 // Print : M.K.G.
-// Hint: split(" "), then charAt(0).toUpperCase() of each word joined with "."
+// The name has exactly 3 words, so grab them by index - no repeating needed.
+// Hint: var parts = full.split(" ");  then parts[0].charAt(0).toUpperCase() + "."
+//       + parts[1].charAt(0).toUpperCase() + "." + parts[2].charAt(0).toUpperCase() + "."
 
 // TASK 12 : Reverse check (palindrome)
 // Ask the user for a word ("madam", "Level", "hello").

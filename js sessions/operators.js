@@ -82,7 +82,10 @@ console.log(12 !== "12"); // true  -> same value but different type, so still "n
 // ============================================================
 // PRACTICE TASKS  (operators only - plus the string skills from string.js)
 // use prompt() for input, Number()/parseInt()/parseFloat() to convert it,
-// and console.log() for output. no if/else yet, so just PRINT the true/false result.
+// and console.log() for output.
+// every answer below is either a number or a true/false value, and a comparison
+// operator (>, >=, ===, !==) already GIVES you true/false - so you just log it
+// directly. nothing here needs if/else, loops or functions.
 // ============================================================
 
 // TASK 1 : Restaurant bill
@@ -115,7 +118,9 @@ console.log(12 !== "12"); // true  -> same value but different type, so still "n
 // TASK 6 : Seconds to a readable duration
 // You have : var seconds = 3725;
 // Print it as hours, minutes and seconds -> 1 h 2 m 5 s
-// Hint: hours = parseInt(seconds / 3600), remaining = seconds % 3600, then repeat with 60
+// Hint: hours = parseInt(seconds / 3600), remaining = seconds % 3600,
+//       minutes = parseInt(remaining / 60), finalSeconds = remaining % 60
+//       (just 4 arithmetic lines, no loop needed)
 
 // TASK 7 : Temperature converter
 // Ask for a temperature in Celsius. Print it in Fahrenheit.
