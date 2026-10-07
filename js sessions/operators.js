@@ -174,3 +174,153 @@ console.log(12 !== "12"); // true  -> same value but different type, so still "n
 //   - the total repayable       (principal + interest)
 //   - the monthly EMI           (total / (years * 12))
 //   - whether the EMI is affordable on a 25000 salary (EMI must be under 40% of salary) -> true/false
+
+// logical operators
+// && : it expects all the conditions to be true to give a truthy answer
+// || : it expects at least one of the condition to be true to give a truthy answer
+// !  : reverse boolean value
+
+// && : and
+console.log(12 > 10 && 10 < 12); // t && t = t
+console.log(12 < 10 && 10 < 12); // f && t = f
+console.log(12 < 10 && 10 > 12); // f && f = f
+
+// || : or
+console.log(12 > 10 || 34 > 10); //  t || t = t
+console.log(12 < 10 || 34 > 10); //  f || t = t
+console.log(12 < 10 || 34 < 10); //  f || f = f
+
+// ! : not
+
+console.log(!false);
+console.log(!true);
+
+console.log(!12 > 10);
+
+var x = 12;
+
+// console.log(x++); // first js used the old value , then increases it
+// console.log(x);
+
+// console.log(++x); // first increases the value and then uses it
+
+x++; // use first increase later
+++x; // increase first ,use later
+
+// ternary operator
+
+// condition ? valueIfTrue : valueIfFalse
+
+let age = 12;
+
+let result = age >= 18 ? "Adult" : "Minor";
+console.log(result);
+
+// if (age >= 18) {
+//   result = "Adult";
+// } else {
+//   result = "Minor";
+// }
+
+let numbers = [12, 23, 45];
+console.log(numbers instanceof Array);
+
+let date = new Date();
+console.log(date instanceof Date);
+
+// nullish  coalescing ??
+
+let username = "rohan";
+
+username = null;
+
+username = "";
+
+console.log(username ?? "Guest");
+
+// optional chaining
+
+let user = {
+  name: "ROhan",
+};
+console.log(user.address?.city);
+
+// spread operator ...
+
+let nums = [123, 34, 23, 43];
+let newNums = [100, 200, ...nums];
+
+console.log(newNums);
+
+let ab = [1, 2, 3];
+let ba = [11, 12, 13];
+
+let result1 = [...ab, ...ba];
+console.log(result1);
+
+let user1 = {
+  name: "rohan",
+  age: 23,
+};
+
+let newUser = {
+  ...user1,
+  id: 101,
+};
+
+console.log(newUser);
+
+// update a property
+
+let user2 = {
+  name: "rohan",
+  age: 23,
+};
+let updatedUser = {
+  ...user2,
+  age: 28,
+};
+
+console.log(updatedUser);
+
+// rest operator ...
+
+function add(...numbers) {
+  console.log(numbers);
+}
+
+add(12, 43, 23, 34, 34);
+
+function addition(...nums) {
+  let total = 0;
+  for (let num of nums) {
+    total += num;
+  }
+  return total;
+}
+var results = addition(34, 45, 34, 4, 52, 4, 44, 24, 24, 3, 4, 34);
+console.log(results);
+
+var numsss = [10, 20, 30];
+
+var abc = nums[0];
+var bca = nums[1];
+var cab = nums[2];
+
+console.log(abc, bca, cab);
+
+// let [abb, acc, aaa] = numsss;
+// console.log(abb, acc, aaa);
+
+let [abb, , aaa] = numsss;
+
+console.log(abb, aaa);
+
+let user4 = {
+  name: "arian",
+  age: 28,
+  city: "NY",
+};
+
+let { name, age: age2 } = user4;
+console.log(name, age2);
