@@ -22,5 +22,11 @@ while (i <= 10) {
         console.log(`That's right!`);
         break;
     }
+    if (guess > secret) {
+        console.log(`Too high!`);
+    }
+    if (guess < secret) {
+        console.log(`Too low!`);
+    }
     i++;
 }
