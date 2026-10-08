@@ -1,3 +1,5 @@
+console.log(`STRING ANSWERS`);
+
 // TASK 1 : Clean signup form
 // Ask for an email. Users type messy input like "   Rohan@Gmail.COM  ".
 let email = `   Rohan@Gmail.COM  `; // prompt(`Email`, `name@example.com`);
@@ -146,11 +148,11 @@ console.log(initialized);
 // Ask the user for a word ("madam", "Level", "hello").
 let word = `Level`; // prompt(`Word`, `Madam`)
 // Clean it (lowercase), reverse it, print both and print whether they are equal.
-word = word.trim().toLowerCase();
-reversedWord = word.split(``).reverse().join(``);
-isPalindrome = word === reversedWord ? `` : `not`;
+let cleanedWord = word.trim().toLowerCase();
+reversedWord = cleanedWord.split(``).reverse().join(``);
+isPalindrome = cleanedWord === reversedWord ? `is` : `is not`;
 
-console.log(`'${word}' is ${isPalindrome}a palindrome.`);
+console.log(`'${word}' ${isPalindrome} a palindrome.`);
 // Hint: split("").reverse().join("") and ===
 
 // TASK 13 : Price tag parsing
