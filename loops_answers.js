@@ -10,3 +10,17 @@ for (let i = 0; i < text.length / 2; i++) {
 }
 
 console.log(isPalin);
+
+let secret = Math.floor(Math.random() * 100) + 1;
+let i = 1;
+console.log(secret);
+while (i <= 10) {
+    let message =
+        i === 1 ? `Guess Number: ${i}` : `Try again. Guess Number: ${i}`;
+    let guess = prompt(message);
+    if (guess == secret) {
+        console.log(`That's right!`);
+        break;
+    }
+    i++;
+}
