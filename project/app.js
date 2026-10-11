@@ -207,6 +207,7 @@ class Product {
     label() {
         console.log(
             `#${this.id}: ${this.title} $${this.price.toFixed(2)} (${this.stock} available)`,
+            // add padding dots
         );
     }
 
@@ -241,3 +242,82 @@ const Printable = {
 };
 
 Object.assign(Customer.prototype, Printable);
+
+const customerEntrySteps = [
+    {
+        prompt: `Name`,
+        example: `Roger`,
+        validations: [
+            {
+                test: (value) => value?.trim().length !== 0,
+                failMessage: `Name cannot be empty after trim.`,
+            },
+            {
+                test: (value) => value?.match(/\p{L}/gu).length >= 3,
+                failMessage: `Name must contain at least 3 characters.`,
+            },
+        ],
+        cleaningSteps: [
+            (value) => value.trim(),
+            (value) =>
+                value.charAt(0).toUpperCase() + value.slice(1).toLowerCase(),
+        ],
+    },
+    {
+        prompt: `Email`,
+        example: `roger@email.com`,
+        validations: [
+            {
+                test: (value) => !value?.includes(` `),
+                failMessage: `Email cannot contain spaces.`,
+            },
+            {
+                test: (value) => value?.match(/@/g).length === 1,
+                failMessage: `Email must contain exactly one '@'.`,
+            },
+            {
+                test: (value) => value?.split(`@`)[1].includes(`.`),
+                failMessage: `Email must have at least one '.' after '@'.`,
+            },
+        ],
+    },
+    {
+        prompt: `Wallet`,
+        example: `100`,
+        validations: [
+            {
+                test: (value) => !isNaN(+value),
+                failMessage: `Wallet must be a number.`,
+            },
+            {
+                test: (value) => +value > 0,
+                failMessage: `Wallet must be greater than zero.`,
+            },
+        ],
+    },
+];
+
+let customerInit = {};
+
+customerEntrySteps.forEach((step) => {
+    let input = prompt(step.prompt, step.example);
+    while (true) {
+        let isValid = true;
+        for (const validation of step.validations) {
+            if (!validation.test(input)) {
+                isValid = false;
+                alert(validation.failMessage);
+                break;
+            }
+        }
+        if (isValid) {
+            break;
+        }
+        input = prompt(step.prompt, step.example);
+    }
+    step?.cleaningSteps?.forEach((cleaningStep) => {
+        input = cleaningStep(input);
+    });
+    customerInit[step.prompt.toLowerCase()] = input;
+    // how to insert into a class instead of this generic object?
+});
