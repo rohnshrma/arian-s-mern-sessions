@@ -163,18 +163,81 @@ const backupItems = [
         weight: 4,
     },
 ];
+let products = [];
 
 request.addEventListener("readystatechange", () => {
     if (request.readyState === 4 && request.status === 200) {
         items = JSON.parse(request.responseText)?.products;
         console.log(items);
+        products = items.map(
+            (item) =>
+                new Product(
+                    item.id,
+                    item.title,
+                    item.category,
+                    item.price,
+                    item.stock,
+                    item.rating,
+                ),
+        );
+        console.log(products);
+        // start menu here
     }
     if (request.readyState === 4 && request.status !== 200) {
         items = backupItems;
         console.log("Could not load products, using backup list:");
         console.log(items);
+        // start menu here
     }
 });
 
 request.open("GET", url);
 request.send();
+
+class Product {
+    constructor(id, title, category, price, stock, rating) {
+        this.id = id;
+        this.title = title;
+        this.category = category;
+        this.price = price;
+        this.stock = stock;
+        this.rating = rating;
+    }
+
+    label() {
+        console.log(
+            `#${this.id}: ${this.title} $${this.price.toFixed(2)} (${this.stock} available)`,
+        );
+    }
+
+    isInStock(qty) {
+        this.stock > 0;
+    }
+}
+
+class Person {
+    constructor(name, email) {
+        this.name = name;
+        this.email = email;
+    }
+
+    greet() {
+        console.log(`Welcome, ${this.name}!`);
+    }
+}
+
+class Customer extends Person {
+    constructor(name, email, wallet) {
+        super(name, email);
+        this.wallet = wallet;
+        this.cart = [];
+    }
+}
+
+const Printable = {
+    printTable() {
+        console.table(this.cart);
+    },
+};
+
+Object.assign(Customer.prototype, Printable);
