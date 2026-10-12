@@ -165,10 +165,9 @@ const backupItems = [
 ];
 let products = [];
 
-request.addEventListener("readystatechange", () => {
+request.addEventListener(`readystatechange`, () => {
     if (request.readyState === 4 && request.status === 200) {
         items = JSON.parse(request.responseText)?.products;
-        console.log(items);
         products = items.map(
             (item) =>
                 new Product(
@@ -180,14 +179,14 @@ request.addEventListener("readystatechange", () => {
                     item.rating,
                 ),
         );
-        console.log(products);
-        // start menu here
     }
     if (request.readyState === 4 && request.status !== 200) {
         items = backupItems;
         console.log("Could not load products, using backup list:");
-        console.log(items);
-        // start menu here
+    }
+    if (request.readyState === 4) {
+        const user = initializeUser();
+        runMenu(user);
     }
 });
 
@@ -205,10 +204,9 @@ class Product {
     }
 
     label() {
-        console.log(
-            `#${this.id}: ${this.title} $${this.price.toFixed(2)} (${this.stock} available)`,
-            // add padding dots
-        );
+        let textLeft = `#${this.id}: ${this.title}`;
+        let textRight = `$${this.price.toFixed(2)} (${this.stock} available)`;
+        return `${textLeft} ${`.`.repeat(5)} ${textRight}`;
     }
 
     isInStock(qty) {
@@ -231,6 +229,7 @@ class Customer extends Person {
     constructor(name, email, wallet) {
         super(name, email);
         this.wallet = wallet;
+        // this.cart = [`item1`, `item2`];
         this.cart = [];
     }
 }
@@ -238,6 +237,7 @@ class Customer extends Person {
 const Printable = {
     printTable() {
         console.table(this.cart);
+        // must it be so particular to this.cart?
     },
 };
 
@@ -259,8 +259,7 @@ const customerEntrySteps = [
         ],
         cleaningSteps: [
             (value) => value.trim(),
-            (value) =>
-                value.charAt(0).toUpperCase() + value.slice(1).toLowerCase(),
+            (value) => capitalizeFirstLetter(value),
         ],
     },
     {
@@ -297,27 +296,233 @@ const customerEntrySteps = [
     },
 ];
 
-let customerInit = {};
+function initializeUser() {
+    let customerInit = {};
 
-customerEntrySteps.forEach((step) => {
-    let input = prompt(step.prompt, step.example);
-    while (true) {
-        let isValid = true;
-        for (const validation of step.validations) {
-            if (!validation.test(input)) {
-                isValid = false;
-                alert(validation.failMessage);
+    customerEntrySteps.forEach((step) => {
+        let input = prompt(step.prompt, step.example);
+        while (true) {
+            let isValid = true;
+            for (const validation of step.validations) {
+                if (!validation.test(input)) {
+                    isValid = false;
+                    alert(validation.failMessage);
+                    break;
+                }
+            }
+            if (isValid) {
                 break;
             }
+            input = prompt(step.prompt, step.example);
         }
-        if (isValid) {
+        step?.cleaningSteps?.forEach((cleaningStep) => {
+            input = cleaningStep(input);
+        });
+        customerInit[step.prompt.toLowerCase()] = input;
+    });
+
+    let user = new Customer(
+        customerInit.name,
+        customerInit.email,
+        customerInit.wallet,
+    );
+
+    return user;
+}
+
+function capitalizeFirstLetter(text) {
+    if (typeof text === `string`) {
+        return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+    }
+}
+
+function buildDisplayStr(
+    inputArray,
+    key = ``,
+    emptyMessage = ``,
+    printMethod = ``,
+    ...methodArgs
+) {
+    let outputArray = [];
+    if (printMethod === ``) {
+        outputArray = inputArray.map((input) => input[key] ?? input);
+        return outputArray.length !== 0 ? outputArray.join(`\n`) : emptyMessage;
+    } else {
+        return inputArray
+            .map((item) => item[printMethod](...methodArgs))
+            .join(`\n`);
+    }
+}
+
+function lookup(query, findInArray, field = ``) {
+    const cleanQuery = query.trim().toLowerCase();
+    return findInArray.filter((elt) => {
+        const obj = elt[field] ?? elt;
+        if (typeof obj === `string`) {
+            return obj.toLowerCase().includes(cleanQuery);
+        }
+    });
+}
+
+function distinctArray(inputArray, field = ``) {
+    return inputArray.filter(
+        (value, index, self) =>
+            index ===
+            self.findIndex((v) => (v[field] ?? v) === (value[field] ?? value)),
+    );
+}
+
+const actions = [
+    {
+        label: `Show all products`,
+        run: () => {
+            // products.forEach((product) => console.log(product.title));
+            alert(buildDisplayStr(products, ``, `No products.`, `label`));
+        },
+    },
+    {
+        label: `Search by name`,
+        run: () => {
+            let search = prompt(`Search word`);
+            let searchResults = lookup(search, products, `title`);
+            alert(buildDisplayStr(searchResults, ``, `0 results.`, `label`));
+        },
+    },
+    {
+        label: `Filter by category`,
+        run: () => {
+            let cats = distinctArray(products, `category`);
+            let catStr = buildDisplayStr(cats, `category`, `No categories.`);
+            let catPromptMessage = `Choose a category:\n\n${catStr}`;
+            let catInput = prompt(catPromptMessage, cats[0].category);
+            let validCat = cats.map((cat) => cat.category).includes(catInput);
+
+            if (validCat) {
+                let catItems = lookup(catInput, products, `category`);
+                alert(buildDisplayStr(catItems, ``, `0 results.`, `label`));
+            } else {
+                alert(`Invalid category. (Type the complete word.)`);
+            }
+        },
+    },
+    {
+        label: `Sort by price`,
+        run: () => {
+            let sort = prompt(`Sort low or high?`, `high`).trim().toLowerCase();
+            let sorted = [];
+            if (sort !== `low` && sort !== `high`) {
+                alert(`Invalid. Input 'high' or 'low'.`);
+            } else {
+                switch (sort) {
+                    case `low`: {
+                        sorted = [...products].sort(
+                            (a, b) => a.price - b.price,
+                        );
+                        break;
+                    }
+                    case `high`: {
+                        sorted = [...products].sort(
+                            (a, b) => b.price - a.price,
+                        );
+                        break;
+                    }
+                }
+                let sortedStr = buildDisplayStr(sorted, ``, ``, `label`);
+                alert(`Product titles, sorted ${sort}:\n\n${sortedStr}`);
+            }
+        },
+    },
+    {
+        label: `Add to cart`,
+        run: (user) => {
+            let idInput = prompt(`Which ID?`).trim();
+            let qtyInput = +prompt(`How many?`);
+            let item = products.find((product) => product.id == idInput);
+            if (!products.some((product) => product.id == idInput)) {
+                alert(`ID doesn't exist.`);
+            } else if (!(qtyInput > 0)) {
+                alert(`Quantity must be greater than 0.`);
+            } else if (!Number.isInteger(qtyInput)) {
+                alert(`Quantity must an integer.`);
+            } else if (item.stock < qtyInput) {
+                alert(
+                    `Quantity requested (${qtyInput}) exceeds stock (${item.stock}).`,
+                );
+            } else {
+                let cart = user.cart;
+                let itemIndex = cart.findIndex((row) => row.id == idInput);
+                if (itemIndex !== -1) {
+                    user.cart[itemIndex].qty += qtyInput;
+                    user.cart[itemIndex].total += item.price * qtyInput;
+                } else {
+                    user.cart.push({
+                        id: idInput,
+                        item: item.title,
+                        qty: qtyInput,
+                        total: qtyInput * item.price,
+                    });
+                }
+                alert(
+                    `Added ${qtyInput} units of ${idInput}: ${item.title} to cart.`,
+                );
+            }
+        },
+    },
+    {
+        label: `View cart`,
+        run: (user) => {
+            // can't destructure because printTable belongs to the customer, not to the cart?
+            user.printTable();
+            let grandTotal = user.cart.reduce((pv, cv) => pv + cv.total, 0);
+            console.log(`Grand Total: $${grandTotal.toFixed(2)}.`);
+        },
+    },
+    {
+        label: `Remove from cart`,
+        run: (user) => {
+            // can't destructure because printTable belongs to the customer, not to the cart?
+            let inputID = +prompt(`Which item ID to remove from cart?`);
+            let cartIndex = user.cart.findIndex((row) => row.id == inputID);
+            if (cartIndex === -1) {
+                alert(`Item with ID ${inputID} not found in cart!`);
+            } else {
+                user.cart.splice(cartIndex, 1);
+                alert(`Item with ID ${inputID} removed from cart.`);
+            }
+        },
+    },
+    {
+        label: `Exit`,
+        exit: true,
+    },
+];
+
+function runMenu(...args) {
+    while (true) {
+        let menu = `Choose an option:\n\n`;
+        actions.forEach(
+            (action, index) => (menu += `${index + 1}. ${action.label}\n`),
+        );
+        let input = prompt(menu);
+        if (input == null) {
             break;
         }
-        input = prompt(step.prompt, step.example);
+        let choice = Number(input);
+        if (
+            !Number.isInteger(choice) ||
+            choice < 1 ||
+            choice > actions.length
+        ) {
+            alert(
+                `Invalid Choice. Enter an integer from 1 to ${actions.length}.`,
+            );
+            continue;
+        }
+        let action = actions[choice - 1];
+        if (action.exit) {
+            alert("Thank you. Bye!");
+            break;
+        }
+        action.run(...args);
     }
-    step?.cleaningSteps?.forEach((cleaningStep) => {
-        input = cleaningStep(input);
-    });
-    customerInit[step.prompt.toLowerCase()] = input;
-    // how to insert into a class instead of this generic object?
-});
+}
