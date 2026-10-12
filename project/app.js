@@ -171,6 +171,12 @@ const coupons = {
     FLAT50: { type: "flat", value: 50, minCart: 200 },
 };
 
+const shippingRules = [
+    { max: 100, fee: 15 },
+    { max: 500, fee: 5 },
+    { max: Infinity, fee: 0 },
+];
+
 request.addEventListener(`readystatechange`, () => {
     if (request.readyState === 4 && request.status === 200) {
         items = JSON.parse(request.responseText)?.products;
@@ -235,12 +241,15 @@ class Customer extends Person {
     constructor(name, email, wallet) {
         super(name, email);
         this.wallet = wallet;
-        // this.cart = [`item1`, `item2`];
         this.cart = [];
         this.subtotal = 0;
         this.coupon = {};
+        this.couponName = ``;
         this.discount = 0;
         this.grandTotal = 0;
+        this.taxPerc = 18;
+        this.taxes = 0;
+        this.shipping = 0;
     }
 }
 
@@ -281,7 +290,7 @@ const customerEntrySteps = [
                 failMessage: `Email cannot contain spaces.`,
             },
             {
-                test: (value) => value?.match(/@/g).length === 1,
+                test: (value) => value?.match(/@/g)?.length === 1,
                 failMessage: `Email must contain exactly one '@'.`,
             },
             {
@@ -384,10 +393,22 @@ function distinctArray(inputArray, field = ``) {
 
 function calcSubtotal(user) {
     user.subtotal = user.cart.reduce((pv, cv) => pv + cv.total, 0);
+    calcShipping(user);
+    calcTaxes(user);
     bounceDiscount(user);
 }
 
-function bounceDiscount(user, useCoupon = user.coupon) {
+function calcShipping(user) {
+    let ship = shippingRules.find((rule) => user.subtotal < rule.max).fee;
+    user.shipping = ship;
+}
+
+function calcTaxes(user) {
+    let tx = (user.subtotal * user.taxPerc) / 100;
+    user.taxes = tx;
+}
+
+function bounceDiscount(user, useCoupon = user.coupon, couponName) {
     if (
         Object.entries(useCoupon).length === 0 ||
         user.subtotal >= useCoupon.minCart
@@ -395,20 +416,22 @@ function bounceDiscount(user, useCoupon = user.coupon) {
         if (useCoupon !== user.coupon) {
             // updated coupon
             user.coupon = useCoupon;
-            alert(`Coupon applied.`);
+            user.couponName = couponName;
+            alert(`Coupon '${couponName}' applied.`);
         }
         calcDiscount(user);
     } else {
         if (useCoupon === user.coupon) {
             // updated cart
-            alert(`The old coupon no longer applies.`);
+            alert(`The old coupon (${user.couponName}) no longer applies.`);
         } else {
             // updated coupon
             alert(
-                `Spend $${(useCoupon.minCart - user.subtotal).toFixed(2)} more to apply this coupon.`,
+                `Spend $${(useCoupon.minCart - user.subtotal).toFixed(2)} more to apply '${couponName}' coupon.`,
             );
         }
         user.coupon = {};
+        user.couponName = ``;
         calcDiscount(user);
     }
 }
@@ -418,12 +441,48 @@ function calcDiscount(user) {
         user.coupon.type === `percent`
             ? (user.subtotal * user.coupon.value) / 100
             : (user.coupon?.value ?? 0);
-    user.discount = user.discount.toFixed(2);
     calcGrandTotal(user);
 }
 
 function calcGrandTotal(user) {
-    user.grandTotal = user.subtotal - user.discount;
+    let gra = user.subtotal + user.shipping + user.taxes - user.discount;
+    user.grandTotal = gra;
+}
+
+function buildReceipt(user) {
+    let h1 = `SHOPKART BILL`;
+    let h2 = `Customer: ${user.name} (${user.email})`;
+    let lines = user.cart
+        .map((row) => `${row.item} ... x${row.qty} ... $${row.total}`)
+        .join(`\n`);
+    let st = `Subtotal ... $${user.subtotal.toFixed(2)}`;
+    let cp = `Coupon (${user.couponName}) ... $${user.discount.toFixed(2)}`;
+    let sh = `Shipping ... $${user.shipping.toFixed(2)}`;
+    let tx = `Tax (${user.taxPerc}%) ... $${user.taxes.toFixed(2)}`;
+    let to = `TOTAL ... $${user.grandTotal.toFixed(2)}`;
+    let wl = `Wallet left ... $${(user.wallet - user.grandTotal).toFixed(2)}`;
+
+    console.log(h1);
+    console.log(h2);
+    console.log(lines);
+    console.log(st);
+    console.log(cp);
+    console.log(sh);
+    console.log(tx);
+    console.log(to);
+    console.log(wl);
+}
+
+function resetUser(user, deduct) {
+    user.wallet -= deduct;
+    user.cart = [];
+    user.subtotal = 0;
+    user.coupon = {};
+    user.couponName = ``;
+    user.discount = 0;
+    user.grandTotal = 0;
+    user.taxes = 0;
+    user.shipping = 0;
 }
 
 const actions = [
@@ -530,6 +589,8 @@ const actions = [
             // can't destructure because printTable belongs to the customer, not to the cart?
             user.printTable();
             console.log(`Subtotal: $${user.subtotal}.`);
+            console.log(`Shipping: $${user.shipping}.`);
+            console.log(`Taxes: $${user.taxes}.`);
             console.log(`Discounts: $${user.discount}.`);
             console.log(`Grand Total: $${user.grandTotal}.`);
         },
@@ -557,7 +618,23 @@ const actions = [
             if (selectedCoupon === undefined) {
                 alert(`Invalid coupon.`);
             } else {
-                bounceDiscount(user, selectedCoupon);
+                bounceDiscount(user, selectedCoupon, couponInput);
+            }
+        },
+    },
+    {
+        label: `Checkout`,
+        run: (user) => {
+            if (user.cart.length === 0) {
+                alert(`Cart empty.`);
+            } else if (user.grandTotal > user.wallet) {
+                alert(`Not enough money in wallet.`);
+            } else {
+                user.cart.forEach((row) => {
+                    products.find((pr) => pr.id === row.id).stock -= 1;
+                });
+                buildReceipt(user);
+                resetUser(user, user.grandTotal);
             }
         },
     },
