@@ -165,9 +165,21 @@ const backupItems = [
 ];
 let products = [];
 
+const coupons = {
+    SAVE10: { type: "percent", value: 10, minCart: 0 },
+    SAVE25: { type: "percent", value: 25, minCart: 500 },
+    FLAT50: { type: "flat", value: 50, minCart: 200 },
+};
+
 request.addEventListener(`readystatechange`, () => {
     if (request.readyState === 4 && request.status === 200) {
         items = JSON.parse(request.responseText)?.products;
+    }
+    if (request.readyState === 4 && request.status !== 200) {
+        items = backupItems;
+        console.log("Could not load products, using backup list.");
+    }
+    if (request.readyState === 4) {
         products = items.map(
             (item) =>
                 new Product(
@@ -179,12 +191,6 @@ request.addEventListener(`readystatechange`, () => {
                     item.rating,
                 ),
         );
-    }
-    if (request.readyState === 4 && request.status !== 200) {
-        items = backupItems;
-        console.log("Could not load products, using backup list:");
-    }
-    if (request.readyState === 4) {
         const user = initializeUser();
         runMenu(user);
     }
@@ -231,6 +237,10 @@ class Customer extends Person {
         this.wallet = wallet;
         // this.cart = [`item1`, `item2`];
         this.cart = [];
+        this.subtotal = 0;
+        this.coupon = {};
+        this.discount = 0;
+        this.grandTotal = 0;
     }
 }
 
@@ -253,7 +263,7 @@ const customerEntrySteps = [
                 failMessage: `Name cannot be empty after trim.`,
             },
             {
-                test: (value) => value?.match(/\p{L}/gu).length >= 3,
+                test: (value) => value?.match(/\p{L}/gu)?.length >= 3,
                 failMessage: `Name must contain at least 3 characters.`,
             },
         ],
@@ -372,6 +382,50 @@ function distinctArray(inputArray, field = ``) {
     );
 }
 
+function calcSubtotal(user) {
+    user.subtotal = user.cart.reduce((pv, cv) => pv + cv.total, 0);
+    bounceDiscount(user);
+}
+
+function bounceDiscount(user, useCoupon = user.coupon) {
+    if (
+        Object.entries(useCoupon).length === 0 ||
+        user.subtotal >= useCoupon.minCart
+    ) {
+        if (useCoupon !== user.coupon) {
+            // updated coupon
+            user.coupon = useCoupon;
+            alert(`Coupon applied.`);
+        }
+        calcDiscount(user);
+    } else {
+        if (useCoupon === user.coupon) {
+            // updated cart
+            alert(`The old coupon no longer applies.`);
+        } else {
+            // updated coupon
+            alert(
+                `Spend $${(useCoupon.minCart - user.subtotal).toFixed(2)} more to apply this coupon.`,
+            );
+        }
+        user.coupon = {};
+        calcDiscount(user);
+    }
+}
+
+function calcDiscount(user) {
+    user.discount =
+        user.coupon.type === `percent`
+            ? (user.subtotal * user.coupon.value) / 100
+            : (user.coupon?.value ?? 0);
+    user.discount = user.discount.toFixed(2);
+    calcGrandTotal(user);
+}
+
+function calcGrandTotal(user) {
+    user.grandTotal = user.subtotal - user.discount;
+}
+
 const actions = [
     {
         label: `Show all products`,
@@ -433,9 +487,10 @@ const actions = [
         },
     },
     {
+        // so ugly, is there a cleaner way?
         label: `Add to cart`,
         run: (user) => {
-            let idInput = prompt(`Which ID?`).trim();
+            let idInput = +prompt(`Which ID?`).trim();
             let qtyInput = +prompt(`How many?`);
             let item = products.find((product) => product.id == idInput);
             if (!products.some((product) => product.id == idInput)) {
@@ -465,6 +520,7 @@ const actions = [
                 alert(
                     `Added ${qtyInput} units of ${idInput}: ${item.title} to cart.`,
                 );
+                calcSubtotal(user);
             }
         },
     },
@@ -473,8 +529,9 @@ const actions = [
         run: (user) => {
             // can't destructure because printTable belongs to the customer, not to the cart?
             user.printTable();
-            let grandTotal = user.cart.reduce((pv, cv) => pv + cv.total, 0);
-            console.log(`Grand Total: $${grandTotal.toFixed(2)}.`);
+            console.log(`Subtotal: $${user.subtotal}.`);
+            console.log(`Discounts: $${user.discount}.`);
+            console.log(`Grand Total: $${user.grandTotal}.`);
         },
     },
     {
@@ -488,6 +545,19 @@ const actions = [
             } else {
                 user.cart.splice(cartIndex, 1);
                 alert(`Item with ID ${inputID} removed from cart.`);
+                calcSubtotal(user);
+            }
+        },
+    },
+    {
+        label: `Apply coupon`,
+        run: (user) => {
+            let couponInput = prompt(`Enter coupon code`).trim().toUpperCase();
+            const selectedCoupon = coupons[couponInput];
+            if (selectedCoupon === undefined) {
+                alert(`Invalid coupon.`);
+            } else {
+                bounceDiscount(user, selectedCoupon);
             }
         },
     },
