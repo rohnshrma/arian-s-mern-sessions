@@ -1,11 +1,19 @@
 // const url = "https://dummyjson.com/products?limit=20";
 
-function fetch(url, method) {
-    const request = new XMLHttpRequest();
-    request.open("GET", url);
-    request.send();
+function sendRequest(url, method) {
     return new Promise((resolve, reject) => {
-        if (request.readyState === 4 && request.status === 200) resolve();
-        else if (request.readyState === 4 && request.status !== 200) reject();
+        const request = new XMLHttpRequest();
+        request.addEventListener(`readystatechange`, () => {
+            if (request.readyState === 4 && request.status === 200)
+                resolve(JSON.parse(request.responseText));
+            if (request.readyState === 4 && request.status !== 200)
+                reject(`Failed to fetch.`);
+        });
+        request.open(method, url);
+        request.send();
     });
 }
+
+sendRequest(url)
+    .then((data) => console.log(data))
+    .catch((err) => console.log(err));
