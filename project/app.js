@@ -639,6 +639,81 @@ const actions = [
         },
     },
     {
+        label: `Stats`,
+        run: () => {
+            const stats = [
+                {
+                    label: `Number of products`,
+                    calc: () => products.reduce((pv, cv) => pv + 1, 0),
+                },
+                {
+                    label: `Average price`,
+                    calc: () => {
+                        let numProducts = products.reduce(
+                            (pv, cv) => pv + 1,
+                            0,
+                        );
+                        let totalPrice = products.reduce(
+                            (pv, cv) => pv + cv.price,
+                            0,
+                        );
+                        return `$${(totalPrice / numProducts).toFixed(2)}`;
+                    },
+                },
+                {
+                    label: `Most expensive product`,
+                    calc: () => {
+                        let obj = products
+                            .sort((a, b) => a.price - b.price)
+                            .at(0);
+                        return `${obj.title} ($${obj.price})`;
+                    },
+                },
+                {
+                    label: `Least expensive product`,
+                    calc: () => {
+                        let obj = products
+                            .sort((a, b) => a.price - b.price)
+                            .at(-1);
+                        return `${obj.title} ($${obj.price})`;
+                    },
+                },
+                {
+                    label: `Products per category`,
+                    calc: () => {
+                        let obj = products.reduce((pv, cv) => {
+                            let cat = cv.category;
+                            if (pv[cat]) {
+                                pv[cat] += 1;
+                            } else {
+                                pv[cat] = 1;
+                            }
+                            return pv;
+                        }, {});
+                        let entries = Object.entries(obj);
+                        return entries.map(
+                            (entry) => `${entry[0]}: ${entry[1]}`,
+                        ).join`, `;
+                    },
+                },
+                {
+                    label: `Is any product out of stock?`,
+                    calc: () =>
+                        products.some((p) => !p.isInStock) ? `Yes` : `No`,
+                },
+                {
+                    label: `Are all products rated above 3?`,
+                    calc: () =>
+                        products.every((p) => p.rating > 3) ? `Yes` : `No`,
+                },
+            ];
+            let statsArr = stats.map(
+                (stat) => `${stat.label}: ${stat.calc()}.`,
+            );
+            console.log(statsArr.join(`\n`));
+        },
+    },
+    {
         label: `Exit`,
         exit: true,
     },
