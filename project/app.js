@@ -450,6 +450,7 @@ function calcGrandTotal(user) {
 }
 
 function buildReceipt(user) {
+    // hideous
     let h1 = `SHOPKART BILL`;
     let h2 = `Customer: ${user.name} (${user.email})`;
     let lines = user.cart
