@@ -5,15 +5,40 @@
 // =====================================================
 
 // STEP 1 : Settings
-// - Your TMDB API key
+// - API key (comes from config.js, don't type it here)
 // - Base address : https://api.themoviedb.org/3
 // - Poster base address : https://image.tmdb.org/t/p/w500
 // Check : console.log all three
+const API_KEY = "e3ec4dd3f81f8ef58445175295f554de";
+const baseAddress = `https://api.themoviedb.org/3`;
+const posterBaseAddress = `https://image.tmdb.org/t/p/w500`;
+
+console.log(
+    `API key: ${API_KEY}. Base address: ${baseAddress}. Poster base: ${posterBaseAddress}.`,
+);
 
 // STEP 2 : Grab the elements
 // Ids : movieName, genre, year, searchBtn, loading,
 //       resultsSection, moviesGrid, noResults
 // Check : none of them should log as null
+
+const movieName = document.querySelector(`#movieName`);
+const genre = document.querySelector(`#genre`);
+const year = document.querySelector(`#year`);
+const searchBtn = document.querySelector(`#searchBtn`);
+const loading = document.querySelector(`#loading`);
+const resultsSection = document.querySelector(`#resultsSection`);
+const moviesGrid = document.querySelector(`#moviesGrid`);
+const noResults = document.querySelector(`#noResults`);
+
+console.log(movieName);
+console.log(genre);
+console.log(year);
+console.log(searchBtn);
+console.log(loading);
+console.log(resultsSection);
+console.log(moviesGrid);
+console.log(noResults);
 
 // STEP 3 : Show / hide helpers
 // - showLoading   : spinner on, results off, no-results off
@@ -21,10 +46,44 @@
 // - showNoResults : spinner off, results off, no-results on
 // Check : call each by hand, watch the page, then remove the calls
 
+function showLoading() {
+    loading.style.display = ``;
+    resultsSection.style.display = `none`;
+    noResults.style.display = `none`;
+}
+
+function hideLoading() {
+    loading.style.display = `none`;
+}
+
+function showNoResults() {
+    hideLoading();
+    // loading.style.display = `none`;
+    resultsSection.style.display = `none`;
+    noResults.style.display = ``;
+}
+
 // STEP 4 : Popular movies (async)
 // - Fetch /movie/popular
 // - Return the results array (empty array if missing)
 // Check : log it, open one movie object and see what's inside
+
+async function getFromDB(url) {
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+        return data;
+    } catch (err) {
+        return `Fetch failed: ${err}.`;
+    }
+}
+
+async function getPopularMovies() {
+    let url = `${baseAddress}/movie/popular?api_key=${API_KEY}&language=en-US&page=1`;
+    const results = await getFromDB(url);
+    // console.log(results);
+    return results;
+}
 
 // STEP 5 : Search by name (async) -> takes name, year, genre
 // - Make the name safe for a URL (encodeURIComponent)
