@@ -57,7 +57,7 @@
 
 // STEP 9 : Movie details -> takes one movie
 // - Title, full release date, rating /10, overview
-// - Use an alert
+// - alert is fine (bonus : a popup on the page)
 
 // STEP 10 : Main search function (async)
 // - Read name, genre, year (trim name and year)
