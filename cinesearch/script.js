@@ -5,7 +5,7 @@
 // =====================================================
 
 // STEP 1 : Settings
-// - API key (comes from config.js, don't type it here)
+// - Your TMDB API key
 // - Base address : https://api.themoviedb.org/3
 // - Poster base address : https://image.tmdb.org/t/p/w500
 // Check : console.log all three
@@ -68,21 +68,19 @@ function showNoResults() {
 // - Return the results array (empty array if missing)
 // Check : log it, open one movie object and see what's inside
 
+// no try / catch here : if the fetch fails, let the error go up
+// so the main search function (Step 10) can catch it and show "no results"
 async function getFromDB(url) {
-    try {
-        const response = await fetch(url);
-        const data = await response.json();
-        return data;
-    } catch (err) {
-        return `Fetch failed: ${err}.`;
-    }
+    const response = await fetch(url);
+    const data = await response.json();
+    return data;
 }
 
 async function getPopularMovies() {
     let url = `${baseAddress}/movie/popular?api_key=${API_KEY}&language=en-US&page=1`;
-    const results = await getFromDB(url);
-    // console.log(results);
-    return results;
+    const data = await getFromDB(url);
+    // console.log(data.results);
+    return data.results || [];
 }
 
 // STEP 5 : Search by name (async) -> takes name, year, genre
