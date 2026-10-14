@@ -5,7 +5,7 @@
 // =====================================================
 
 // STEP 1 : Settings
-// - API key (comes from config.js, don't type it here)
+// - Your TMDB API key
 // - Base address : https://api.themoviedb.org/3
 // - Poster base address : https://image.tmdb.org/t/p/w500
 // Check : console.log all three

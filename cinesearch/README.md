@@ -19,12 +19,8 @@ The HTML and CSS are already done for you in this folder. Your job is **only the
 ## Setup
 
 1. Get your free TMDB API key (same as CineScope : themoviedb.org > Settings > API, copy the short **API Key**).
-2. Make `config.js` in this folder with one line :
-   ```js
-   const API_KEY = "paste-your-key-here";
-   ```
-3. `config.js` is already in `.gitignore`. Never push your key. `config.example.js` is there to show others what to make.
-4. Open `index.html` with Live Server. Open the console (`F12`) and keep it open the whole time.
+2. You'll paste it at the top of `script.js` in Step 1. No other file needed.
+3. Open `index.html` with Live Server. Open the console (`F12`) and keep it open the whole time.
 
 > TMDB blocked on your Wi-Fi (Jio does this)? Use a phone hotspot from another network.
 
@@ -36,7 +32,6 @@ The HTML and CSS are already done for you in this folder. Your job is **only the
 |------|--------------|
 | `index.html` | The page. Done. Has a commented sample card inside `#moviesGrid`, read it. |
 | `styles.css` | All the styling. Done. |
-| `config.js` | Your API key. You make this. |
 | `script.js` | Empty, only step comments. **You write everything here.** |
 
 ### Ids you'll need from the HTML
@@ -69,7 +64,7 @@ Do them in order. Check the browser after every step before moving on.
 
 ### Step 1 : Settings
 
-Make three constants at the top : the API key (from `config.js`), the base address, and the poster base address.
+Make three constants at the top : your API key, the base address, and the poster base address.
 
 **Check :** `console.log` them. All three should print.
 
@@ -184,13 +179,11 @@ Go through every line. Each one should work before you call it done.
 - [ ] Turn off Wi-Fi, search → no-results box shows, error in console, page doesn't freeze.
 - [ ] Shrink the browser to phone size → layout still looks fine.
 - [ ] Console has no red errors in normal use.
-- [ ] `config.js` is **not** in your `git status` before you push.
-
 ---
 
 ## Rules
 
-- Only `script.js` (and your `config.js`). Don't edit the HTML or CSS to make your JS easier.
+- Everything goes in `script.js`. No new files. Don't edit the HTML or CSS to make your JS easier.
 - Use `async / await` for every fetch, not `.then()`.
 - One function, one job. Fetch functions return data, they don't touch the page.
 - No copy pasting from the internet or AI. If you're stuck, `console.log` and read the data.
