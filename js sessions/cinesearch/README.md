@@ -138,9 +138,7 @@ Write a function that takes the movies array and :
 
 ### Step 9 : Movie details
 
-Write a function that takes one movie and shows its title, full release date, rating out of 10 and overview. An `alert` is fine for now.
-
-**Bonus :** instead of an alert, build a small popup box on the page.
+Write a function that takes one movie and shows its title, full release date, rating out of 10 and overview. Use an `alert`.
 
 ### Step 10 : The main search function
 
@@ -168,22 +166,15 @@ This is the boss function. It's `async`.
 
 Go through every line. Each one should work before you call it done.
 
-- [ ] Page opens → spinner shows for a moment, then popular movies appear.
-- [ ] Type "inception", click Search → Inception shows up.
-- [ ] Type "inception", press Enter → same thing.
-- [ ] Type "batman" + pick Action → only action Batman movies.
-- [ ] Clear the name, pick Horror → popular horror movies.
-- [ ] Clear everything, type 1995 in year, press Enter → movies from 1995.
-- [ ] Horror + 2015 → horror movies from 2015.
-- [ ] Type "asdfghjkl" → "No movies found" box, no spinner stuck on screen.
-- [ ] Clear everything, search → back to popular movies.
-- [ ] Search twice in a row → old cards are gone, only new ones show.
-- [ ] A movie with no poster shows the placeholder, not a broken image.
-- [ ] Ratings show one decimal. Years show only the year.
-- [ ] Click any card → details show for **that** movie.
-- [ ] Turn off Wi-Fi, search → no-results box shows, error in console, page doesn't freeze.
-- [ ] Shrink the browser to phone size → layout still looks fine.
-- [ ] Console has no red errors in normal use.
+- [ ] Page opens → spinner, then popular movies.
+- [ ] Type "inception" → works with both the button and Enter.
+- [ ] "batman" + Action → only action Batman movies.
+- [ ] Horror + 2015 (no name) → horror movies from 2015.
+- [ ] "asdfghjkl" → "No movies found" box, spinner gone.
+- [ ] Search twice in a row → only the new cards show.
+- [ ] Cards show year only, rating with one decimal, placeholder if no poster.
+- [ ] Click a card → details of **that** movie.
+- [ ] Wi-Fi off, search → no-results box, error in console.
 - [ ] `config.js` is **not** in your `git status` before you push.
 
 ---
@@ -194,10 +185,3 @@ Go through every line. Each one should work before you call it done.
 - Use `async / await` for every fetch, not `.then()`.
 - One function, one job. Fetch functions return data, they don't touch the page.
 - No copy pasting from the internet or AI. If you're stuck, `console.log` and read the data.
-
-## Stretch goals
-
-1. Real popup for details instead of `alert`.
-2. "Load more" button using the `page` option.
-3. Show "Showing 20 results for batman" above the grid.
-4. Remember the last search in `localStorage` and run it again on page open.
