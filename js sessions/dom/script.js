@@ -132,3 +132,9 @@ heading.addEventListener("click", () => {
 // style it     -> el.style.property = "value" (camelCase names)
 // attributes   -> attributes, getAttribute, setAttribute
 // react to it  -> addEventListener("click", callback)
+
+let newDiv = document.createElement("div");
+
+newDiv.innerHTML = "<h2>hello world</h2>";
+
+document.querySelector("#main").appendChild(newDiv);
