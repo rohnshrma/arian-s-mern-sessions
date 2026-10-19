@@ -1,4 +1,5 @@
-const fs = require("fs");
+// const fs = require("fs");
+const fs = require("fs/promises");
 
 // fs.writeFileSync("./student.txt", "Name : Rohan");
 // console.log("File Created");
@@ -32,13 +33,13 @@ const fs = require("fs");
 //   console.log("Could not read the file : ", err.message);
 // }
 
-console.log("1. Start");
-fs.readFile("notes.txt", "utf-8", (err, data) => {
-  if (err) {
-    console.log("Error : ", err.message);
-    return;
-  }
-  console.log("3. File Says :", data);
-});
+// console.log("1. Start");
+// fs.readFile("notes.txt", "utf-8", (err, data) => {
+//   if (err) {
+//     console.log("Error : ", err.message);
+//     return;
+//   }
+//   console.log("3. File Says :", data);
+// });
 
-console.log("2. End");
+// console.log("2. End");
