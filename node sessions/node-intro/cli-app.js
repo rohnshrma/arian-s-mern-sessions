@@ -1,6 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { json } from "node:stream/consumers";
 
 const FILE = path.join(import.meta.dirname, "notes.json");
 
