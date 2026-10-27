@@ -39,9 +39,29 @@ export async function studentsRouter(req, res, url) {
     return sendJson(res, 201, student);
   }
 
-  // delete
+  if (method === `DELETE` && id) {
+    const removed = await db.remove(id);
 
-  // update
+    if (!removed) return sendJson(res, 404, { error: "Student not found" });
+
+    res.writeHead(204);
+    return res.end();
+  }
+
+  if ((method === "PUT" || method === `PATCH`) && id) {
+    const { errors, clean } = validateStudent(
+      await readJsonBody(req),
+      (partial = method === "PATCH"),
+    );
+
+    if (errors.length) return sendJson(res, 400, { errors });
+
+    const student = await db.update(id, clean);
+
+    if (!student) return sendJson(res, 404, { error: "Student not found" });
+
+    return sendJson(res, 200, student);
+  }
 
   sendJson(res, 405, { error: `${method} is not allowed on ${url.pathname}` });
 }
