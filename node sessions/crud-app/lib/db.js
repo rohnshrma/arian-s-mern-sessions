@@ -23,7 +23,7 @@ async function loadAll() {
 // update
 // delete
 
-async function getAll() {
+export async function getAll() {
   const allStudents = await loadAll();
   return allStudents;
 }
@@ -39,12 +39,12 @@ export async function findAll() {
   return loadAll();
 }
 
-async function findById(id) {
+export async function findById(id) {
   const allStudents = await loadAll();
   return allStudents.find((s) => s.id === id) ?? null;
 }
 
-async function create(data) {
+export async function create(data) {
   const students = await loadAll();
 
   const student = {
