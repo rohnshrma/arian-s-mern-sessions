@@ -38,4 +38,10 @@ export async function studentsRouter(req, res, url) {
 
     return sendJson(res, 201, student);
   }
+
+  // delete
+
+  // update
+
+  sendJson(res, 405, { error: `${method} is not allowed on ${url.pathname}` });
 }
