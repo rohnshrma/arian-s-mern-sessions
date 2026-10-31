@@ -38,7 +38,34 @@ async function serveStatic(res, url) {
   } catch (err) {
     if (err.code !== "ENOENT" && err.code !== "EISDIR") throw err;
 
-    res.writeHead(404, { "Content-Type": "text/plain:charset=utf-8" });
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Page not found");
   }
 }
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  console.log(new Date().toLocaleTimeString(), req.method, url.pathname);
+
+  try {
+    const isApi =
+      url.pathname === "/api/students" ||
+      url.pathname.startsWith("/api/students/");
+    if (isApi) return await studentsRouter(req, res, url);
+    if (req.method === "GET") return await serveStatic(res, url);
+    sendJson(res, 404, { error: "Route not found" });
+  } catch (err) {
+    const status = err instanceof HttpError ? err.status : 500;
+    if (status === 500) console.log(err);
+    if (!res.headersSent) {
+      sendJson(res, status, {
+        error:
+          status === 500 ? "Something went wrong on the server" : err.message,
+      });
+    }
+  }
+});
+
+server.listen(PORT, () => {
+  console.log("Student tracker running on port : ", PORT);
+});

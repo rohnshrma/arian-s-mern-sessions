@@ -1,7 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { write } from "node:fs";
 
 const DATA_DIR = path.join(import.meta.dirname, "..", "data");
 const DATA_FILE = path.join(DATA_DIR, "students.json");

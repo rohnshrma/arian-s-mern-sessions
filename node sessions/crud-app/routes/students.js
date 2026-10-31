@@ -51,7 +51,7 @@ export async function studentsRouter(req, res, url) {
   if ((method === "PUT" || method === `PATCH`) && id) {
     const { errors, clean } = validateStudent(
       await readJsonBody(req),
-      (partial = method === "PATCH"),
+      method === "PATCH",
     );
 
     if (errors.length) return sendJson(res, 400, { errors });
