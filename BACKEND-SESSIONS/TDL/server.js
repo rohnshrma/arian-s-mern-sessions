@@ -17,26 +17,28 @@ app.use(express.urlencoded({ extended: true }));
 
 // routes
 
-app
-  .route("/")
-  .get((req, res) => {
-    res.render("Home", {
-      title: "To Do List",
-      tasks,
+app.route("/")
+    .get((req, res) => {
+        res.render("Home", {
+            title: "To Do List",
+            tasks,
+        });
+    })
+    .post((req, res) => {
+        tasks.push({ ...req.body, id: uuidv4() });
+        res.redirect("/");
     });
-  })
-  .post((req, res) => {
-    tasks.push({ ...req.body, id: uuidv4() });
-    res.redirect("/");
-  });
 
-app
-  .route("/:id")
-  .delete((req, res) => {
-    tasks = tasks.filter((task) => task.id !== req.params.id);
+app.route("/:id")
+    .delete((req, res) => {
+        tasks = tasks.filter((task) => task.id !== req.params.id);
 
-    res.redirect("/");
-  })
-  .put((req, res) => {});
+        res.redirect("/");
+    })
+    .put((req, res) => {
+        const editedItem = req.body;
+        tasks = tasks.filter((task) => task.id !== req.params.id);
+        tasks = { ...tasks, editedItem };
+    });
 
 app.listen(PORT, () => console.log("Server started on port ", PORT));
