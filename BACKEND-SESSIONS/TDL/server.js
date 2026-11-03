@@ -2,11 +2,14 @@ import express from "express";
 import methodOverride from "method-override";
 import { v4 as uuidv4 } from "uuid";
 import morgan from "morgan";
+import { readFile, writeFile } from "fs/promises";
 const app = express();
 
 const PORT = 5500;
 
-let tasks = [];
+const file = `./tasks.json`;
+let data = await readFile(file, "utf8");
+let tasks = JSON.parse(data);
 
 // middleware
 
@@ -26,6 +29,7 @@ app.route("/")
     })
     .post((req, res) => {
         tasks.push({ ...req.body, id: uuidv4() });
+        writeFile(file, JSON.stringify(tasks), `utf8`);
         res.redirect("/");
     });
 
@@ -33,6 +37,7 @@ app.route("/:id")
     .delete((req, res) => {
         tasks = tasks.filter((task) => task.id !== req.params.id);
 
+        writeFile(file, JSON.stringify(tasks), `utf8`);
         res.redirect("/");
     })
     .put((req, res) => {
@@ -43,6 +48,7 @@ app.route("/:id")
             task.id === id ? { ...task, title: data } : task,
         );
 
+        writeFile(file, JSON.stringify(tasks), `utf8`);
         res.redirect("/");
     });
 
