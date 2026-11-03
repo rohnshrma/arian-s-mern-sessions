@@ -20,7 +20,13 @@
     <% }else{ %>
         <ul>
           <% tasks.forEach(task=>{ %>
-            <p><%= task.title  %></p>
+            <li>
+              <%= task.title  %>
+              <form action="/<%= task.id  %>?_method=DELETE" method="post" >
+                <button type="submit">Delete</button>
+              </form>
+
+            </li>
           <% }) %>
         </ul>
     <%}%>
