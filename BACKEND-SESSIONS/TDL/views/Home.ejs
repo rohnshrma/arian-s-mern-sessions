@@ -22,6 +22,16 @@
           <% tasks.forEach(task=>{ %>
             <li>
               <%= task.title  %>
+
+              <details style="display: inline;">
+<summary>Edit</summary>
+<form action="/<%= task.id %>?_method=PUT" method="post">
+  <input type="text" name="title"  value="<%= task.title %>" placeholder="enter title : " required>
+  <button>Save</button>
+
+</form>
+              </details>
+
               <form action="/<%= task.id  %>?_method=DELETE" method="post" >
                 <button type="submit">Delete</button>
               </form>

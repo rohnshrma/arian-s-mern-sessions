@@ -36,9 +36,14 @@ app.route("/:id")
         res.redirect("/");
     })
     .put((req, res) => {
-        const editedItem = req.body;
-        tasks = tasks.filter((task) => task.id !== req.params.id);
-        tasks = { ...tasks, editedItem };
+        const id = req.params.id;
+        const data = req.body.title;
+
+        tasks = tasks.map((task) =>
+            task.id === id ? { ...task, title: data } : task,
+        );
+
+        res.redirect("/");
     });
 
 app.listen(PORT, () => console.log("Server started on port ", PORT));
