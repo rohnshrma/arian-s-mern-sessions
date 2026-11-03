@@ -37,6 +37,16 @@ app
 
     res.redirect("/");
   })
-  .put((req, res) => {});
+  .put((req, res) => {
+    const id = req.params.id;
+
+    const data = req.body.title;
+
+    tasks = tasks.map((task) =>
+      task.id === id ? { ...task, title: data } : task,
+    );
+
+    res.redirect("/");
+  });
 
 app.listen(PORT, () => console.log("Server started on port ", PORT));
