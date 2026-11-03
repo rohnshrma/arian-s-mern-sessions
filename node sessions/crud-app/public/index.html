@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>WebiGeeks Student Tracker</h1>
+
+    <!-- One form does both jobs: add a new student, or edit an existing one -->
+    <form id="student-form">
+      <input name="name" placeholder="Full name" required />
+      <input name="email" type="email" placeholder="Email" required />
+      <select name="course" required>
+        <option value="">Choose course</option>
+        <option>MERN</option>
+        <option>Data Analytics</option>
+      </select>
+      <input name="fee" type="number" min="0" placeholder="Fee (₹)" />
+      <button type="submit" id="submit-btn">Add student</button>
+      <button type="button" id="cancel-btn" hidden>Cancel</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Course</th>
+          <th>Fee</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="student-list"></tbody>
+    </table>
+
+    <script src="app.js"></script>
+  </body>
+</html>

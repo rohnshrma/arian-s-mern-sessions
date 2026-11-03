@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- tells the browser this is a modern HTML5 page -->
+<html lang="en">
+  <head>
+    <!-- lets the page show all kinds of letters and symbols properly -->
+    <meta charset="UTF-8" />
+    <!-- makes the page fit nicely on phone screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- the name you see on the browser tab -->
+    <title>dom sessions</title>
+    <!-- links our CSS file (empty for now) -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- the main heading. id="heading" is its unique name tag,
+         JS finds it with getElementById("heading") or querySelector("#heading").
+         the style="" here is INLINE css, it's what heading.style reads and changes.
+         the <u> tag inside underlines "world". innerHTML will show this tag, innerText won't -->
+    <h1 id="heading" style="color: blue; border: 2px solid orange">
+      Hello <u>world</u>
+    </h1>
+    <!-- three paragraphs that share the same class "para".
+         a class can be used on many tags, unlike an id,
+         so getElementsByClassName("para") or querySelectorAll(".para") gets all 3 -->
+    <p class="para">
+      Lorem, ipsum dolor sit amet consectetur adipisicing elit. Perspiciatis,
+      numquam.
+    </p>
+    <p class="para">
+      Lorem, ipsum dolor sit amet consectetur adipisicing elit. Perspiciatis,
+      numquam.
+    </p>
+    <p class="para">
+      Lorem, ipsum dolor sit amet consectetur adipisicing elit. Perspiciatis,
+      numquam.
+    </p>
+
+    <!-- an image. src is the picture address.
+         when you click the heading, script.js uses setAttribute("src", ...)
+         to swap this picture for a new one -->
+    <img
+      style="width: 200px"
+      src="https://upload.wikimedia.org/wikipedia/commons/c/c6/Mars_New_Year%27s_Celebration_%28201506200007HQ%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+      alt=""
+    />
+
+    <div id="main"></div>
+
+    <!-- the script goes at the BOTTOM of body on purpose.
+         the browser reads the page top to bottom, so by the time it reaches here
+         the h1, p and img already exist and JS can find them.
+         if we put it in <head>, querySelector would give back null
+         because those tags wouldn't be made yet -->
+    <script src="./script.js"></script>
+  </body>
+</html>

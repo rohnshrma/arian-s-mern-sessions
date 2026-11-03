@@ -1,0 +1,25 @@
+list all     => GET     /api/students        nothing(optional ?course=MERN)    : 200 + array 
+get one      => GET     /api/students/:id    nothing                           : 200 + student, or 404 
+create       => POST    /api/students        name, email, course, fee          : 201 + new student, or 400
+replace      => PUT     /api/students/:id    all fields                        : 200 + updated, 400 or 404
+change some  => PATCH   /api/students/:id    only changed fields               : 200 + updated, 400 or 404
+delete       => DELETE  /api/students/:id    nothing                           : 204, or 404
+
+
+
+
+student-tracker/
+├── package.json          → "type": "module" + start scripts
+├── server.js             → front door: receives every request, sends it to the right place
+├── routes/
+│   └── students.js       → decides what to do for each method + URL
+├── lib/
+│   ├── db.js             → reads/writes the JSON file (the only file that touches storage)
+│   ├── http-helpers.js   → sendJson, readJsonBody, HttpError
+│   └── validate.js       → checks data before saving
+├── data/
+│   └── students.json     → created automatically on first save
+└── public/
+    ├── index.html        → the page
+    ├── style.css
+    └── app.js            → browser code that calls the API
