@@ -369,7 +369,7 @@
                     <span class="pill ex">express 5</span
                     ><span class="pill">node ESM</span
                     ><span class="pill">ejs</span>
-                    <span class="pill">2 parts</span>
+                    <span class="pill">4 parts</span>
                 </div>
                 <div class="term">
                     <div class="bar2"><i></i><i></i><i></i></div>
@@ -385,16 +385,17 @@ Server started on port  5500</pre>
                 <code>EXPRESS INTRO/to-do-list</code> and <code>TDL</code>, plus
                 <code>fs/promises</code> from the Node sessions. No databases,
                 no <code>express.Router</code>, no cookies or sessions, no
-                front-end frameworks. Type the code yourself instead of
-                copy-pasting from the class projects.
+                <code>express.json</code> or <code>req.query</code>, no EJS
+                partials, no front-end frameworks. Type the code yourself
+                instead of copy-pasting from the class projects.
             </div>
 
             <h2>What you are building</h2>
             <p>
                 <b>Book Shelf</b>, a personal reading list. Part A is a small
-                static site with a form. Part B is the dynamic shelf where you
-                add, edit and delete books. Both parts live in one project and
-                one server.
+                static site with a form, Part B is the dynamic shelf, Part C
+                extends it with validation, detail pages, notes and a JSON API,
+                and Part D adds middleware, styling and delivery.
             </p>
 
             <h3>Concepts checklist (all must appear in your code)</h3>
@@ -471,7 +472,7 @@ Server started on port  5500</pre>
                 </tr>
                 <tr>
                     <td><code>uuid</code></td>
-                    <td>Book IDs</td>
+                    <td>Book, note and message IDs</td>
                 </tr>
                 <tr>
                     <td>
@@ -483,6 +484,20 @@ Server started on port  5500</pre>
                 <tr>
                     <td>Catch-all 404 middleware placed last</td>
                     <td>End of <code>server.js</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        Multiple route params, filters,
+                        <code>res.status()</code> codes
+                    </td>
+                    <td>Part C</td>
+                </tr>
+                <tr>
+                    <td>
+                        <code>appendFile</code> and a
+                        <code>"finish"</code> listener in middleware
+                    </td>
+                    <td>Part D</td>
                 </tr>
             </table>
 
@@ -819,77 +834,492 @@ book-shelf/
                 ></label
             >
 
-            <h2>Test it yourself</h2>
+            <h2>Part C: Level up the shelf</h2>
             <p>
-                Do all of these and tick them off. Paste screenshots or terminal
-                output into <code>NOTES.md</code>.
+                Parts A and B are the base. Now extend the
+                <b>same project</b> using only the same tools. Every item here
+                reuses a concept from class in a harder way: more routes, more
+                data, real validation, more views.
+            </p>
+
+            <h3>C1. Richer data model</h3>
+            <p>
+                A book becomes
+                <code
+                    >{ id, title, author, genre, pages, rating, status, addedAt,
+                    finishedAt, notes: [] }</code
+                >.
             </p>
             <label class="task"
                 ><input type="checkbox" /><span
-                    ><code>npm run dev</code> starts the server and restarts
-                    when you save a file.</span
+                    ><code>genre</code> is chosen from a fixed list you define
+                    once in <code>server.js</code> and pass to the views (e.g.
+                    fiction, tech, history, self-help, other).</span
                 ></label
             >
             <label class="task"
                 ><input type="checkbox" /><span
-                    >Add 3 books, edit one to <code>finished</code>, delete one,
-                    then stop and restart the server. The data is still
-                    there.</span
+                    ><code>pages</code> is a positive whole number.
+                    <code>rating</code> is 1 to 5, or empty while the book is
+                    not finished.</span
                 ></label
             >
             <label class="task"
                 ><input type="checkbox" /><span
-                    >Open <code>books.json</code>. Every book has a UUID.</span
+                    ><code>addedAt</code> is set on create (<code
+                        >new Date().toISOString()</code
+                    >). <code>finishedAt</code> is set when the status becomes
+                    <code>finished</code> and cleared if it moves back.</span
                 ></label
             >
             <label class="task"
                 ><input type="checkbox" /><span
-                    >Submit an empty add form: nothing is added and the page
-                    does not crash.</span
+                    >Write a <code>seed.js</code> script (run with
+                    <code>npm run seed</code>) that uses <code>uuid</code> and
+                    <code>writeFile</code> to create
+                    <code>books.json</code> with at least 12 realistic books
+                    across all statuses, genres and ratings.</span
+                ></label
+            >
+
+            <h3>C2. Validation with friendly errors</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Write one <code>validateBook(body)</code> function that
+                    returns <code>{ errors, values }</code>: trims text,
+                    converts <code>pages</code> and <code>rating</code> to
+                    numbers, checks lengths (title 2 to 80 chars), the genre
+                    list, the status list and the rating range.</span
                 ></label
             >
             <label class="task"
                 ><input type="checkbox" /><span
-                    >Refresh after adding a book: no duplicate (this is why you
-                    redirect).</span
+                    >On invalid <code>POST /shelf</code>, respond with
+                    <code>res.status(400).render("shelf", ...)</code> showing
+                    every error in a list and
+                    <b>keeping what the user typed</b> in the form fields.</span
                 ></label
             >
             <label class="task"
                 ><input type="checkbox" /><span
-                    >Contact form with an empty message returns status 400
-                    (check the Network tab).</span
+                    >Reject a duplicate (same title and author,
+                    case-insensitive) with status <code>409</code> and a clear
+                    message. Editing a book must not conflict with itself.</span
                 ></label
             >
             <label class="task"
                 ><input type="checkbox" /><span
-                    >The terminal shows both your logger line and a morgan line
-                    for every request.</span
+                    >A rating on a book that is not <code>finished</code> is
+                    rejected with a message.</span
+                ></label
+            >
+
+            <h3>C3. More routes and views</h3>
+            <table>
+                <tr>
+                    <th>Method + URL</th>
+                    <th>What it must do</th>
+                </tr>
+                <tr>
+                    <td><code>GET /shelf</code></td>
+                    <td>
+                        Newest first (sort by <code>addedAt</code>). Show a
+                        stats panel (see C4) above the list.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>GET /shelf/status/:status</code></td>
+                    <td>
+                        Same view filtered by status. An unknown status renders
+                        the 404 page. Add filter links (All, To read, Reading,
+                        Finished) with the active one highlighted.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>GET /shelf/:id</code></td>
+                    <td>
+                        Render <code>book.ejs</code>: all fields, formatted
+                        dates, a star display for the rating, the notes list.
+                        Unknown id renders the 404 page with status 404.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>GET /shelf/:id/edit</code></td>
+                    <td>
+                        Render <code>edit.ejs</code> with a pre-filled form
+                        (genre and status pre-selected). Submits as
+                        <code>PUT /shelf/:id</code>. Validation errors re-render
+                        this page with status 400.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>POST /shelf/:id/notes</code></td>
+                    <td>
+                        Add a note
+                        <code>{ id: uuidv4(), text, createdAt }</code> (text 3
+                        to 300 chars) to that book, save, redirect to
+                        <code>/shelf/:id</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>DELETE /shelf/:id/notes/:noteId</code></td>
+                    <td>
+                        Remove one note using <b>two</b> route params. Redirect
+                        back to the book page.
+                    </td>
+                </tr>
+            </table>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Implement every route above using
+                    <code>app.route()</code> chaining where a path has more than
+                    one method.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Write one small helper, <code>findBook(id)</code>, and
+                    reuse it in all routes that need a single book instead of
+                    repeating <code>find</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Create <code>views/404.ejs</code> (friendly page with a
+                    link home) and <code>views/book.ejs</code>,
+                    <code>views/edit.ejs</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Deleting a book asks for confirmation using a small inline
+                    pattern that needs <b>no JavaScript</b> (for example a
+                    <code>&lt;details&gt;</code> block with a "Yes, delete"
+                    button).</span
+                ></label
+            >
+
+            <h3>C4. Stats and the read-only JSON API</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Compute in the route (not the template) and pass to
+                    <code>res.render</code>: total books, count per status,
+                    total pages finished, average rating of rated books (one
+                    decimal, or "n/a"), and the most common genre.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>GET /api/books</code> returns the full list with
+                    <code>res.json</code>.
+                    <code>GET /api/books/:id</code> returns one book, or
+                    <code
+                        >res.status(404).json({ error: "Book not found" })</code
+                    >.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>GET /api/stats</code> returns the same stats object
+                    as JSON.</span
+                ></label
+            >
+
+            <h3>C5. Messages inbox (extends Part A)</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Contact submissions are now saved to
+                    <code>messages.json</code> as
+                    <code>{ id, name, email, message, createdAt }</code> with
+                    their own load and save functions. Reuse one generic
+                    <code>readJson(url)</code> and
+                    <code>writeJson(url, data)</code> pair for both files.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Validate the email with a simple regex and the message
+                    length (10 to 500 chars). Invalid submissions respond with
+                    <code>400</code> and a readable error message.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>GET /messages</code> renders
+                    <code>messages.ejs</code>: a list (newest first) with a "No
+                    messages" empty state and a Delete button per message (<code
+                        >DELETE /messages/:id</code
+                    >
+                    through method-override).</span
+                ></label
+            >
+
+            <h2>Part D: Middleware, polish and delivery</h2>
+
+            <h3>D1. More custom middleware</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Upgrade your logger: record the response status and how
+                    many milliseconds the request took. Hint: take the start
+                    time, call <code>next()</code>, and listen for the response
+                    <code>"finish"</code> event with <code>res.on</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Also append each log line to <code>access.log</code> with
+                    <code>appendFile</code> from <code>node:fs/promises</code>.
+                    Add <code>access.log</code> to
+                    <code>.gitignore</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Add a counter middleware that keeps an in-memory object of
+                    hits per path. Expose it at <code>GET /api/hits</code> as
+                    JSON. Register it so static files are counted too.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Add a middleware that blocks <code>DELETE</code> and
+                    <code>PUT</code> requests that did not come through a form
+                    override (no <code>?_method=</code>) with a
+                    <code>405</code> JSON error. Think about where it must be
+                    registered relative to <code>method-override</code>.</span
+                ></label
+            >
+
+            <h3>D2. Final 404 and error behaviour</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Your final catch-all: if <code>req.path</code> starts with
+                    <code>/api</code> respond with the JSON 404, otherwise
+                    <code>res.status(404).render("404")</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Wrap every async handler body in
+                    <code>try / catch</code> (Express 5 forwards rejected
+                    promises, but you must still decide what the user sees). On
+                    a failed file write respond with
+                    <code
+                        >res.status(500).send("Could not save, try again")</code
+                    >.</span
+                ></label
+            >
+
+            <h3>D3. Styling and responsiveness</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Hand-write one <code>public/style.css</code> that styles
+                    <b>every</b> page: static pages and all EJS views. No CSS
+                    frameworks.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Status badges with a different colour per status, a card
+                    layout for books, and visible styling for error lists and
+                    the active filter link.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Works at a phone width of 375px with no horizontal
+                    scrolling (check in the browser dev tools).</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Respect <code>prefers-color-scheme: dark</code> using CSS
+                    variables.</span
+                ></label
+            >
+
+            <h3>D4. README and git</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>README.md</code> with setup steps, the scripts, a
+                    table of <b>every route</b> (method, URL, what it returns,
+                    status codes) and the folder structure.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >At least 10 commits with meaningful messages, committed
+                    after finishing each section (use the style from class, e.g.
+                    <code>feat: add book detail page</code>).</span
+                ></label
+            >
+
+            <h2>Test it yourself</h2>
+            <p>
+                Do every check, tick it off, and record the result (status code
+                or a short note) in <code>NOTES.md</code> as a table.
+            </p>
+            <table>
+                <tr>
+                    <th>#</th>
+                    <th>Check</th>
+                    <th>Expected</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td><code>npm run dev</code>, save a file</td>
+                    <td>Server restarts</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>
+                        <code>npm run seed</code> then open <code>/shelf</code>
+                    </td>
+                    <td>12+ books, newest first, stats shown</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Add a valid book, restart the server</td>
+                    <td>Still there, has a UUID in <code>books.json</code></td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>Add with empty title</td>
+                    <td>400, errors listed, other fields kept</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>Add the same title and author in different case</td>
+                    <td>409 with message</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>Edit a book to <code>finished</code> with rating 4</td>
+                    <td><code>finishedAt</code> set, rating shown as stars</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>Give a <code>reading</code> book a rating</td>
+                    <td>Rejected with message</td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td>Move a finished book back to <code>to-read</code></td>
+                    <td><code>finishedAt</code> cleared</td>
+                </tr>
+                <tr>
+                    <td>9</td>
+                    <td>
+                        <code>/shelf/status/finished</code> and
+                        <code>/shelf/status/abc</code>
+                    </td>
+                    <td>Filtered list, then 404 page</td>
+                </tr>
+                <tr>
+                    <td>10</td>
+                    <td><code>/shelf/some-fake-id</code></td>
+                    <td>404 page with status 404</td>
+                </tr>
+                <tr>
+                    <td>11</td>
+                    <td>Add two notes, delete one</td>
+                    <td>Only the chosen note is removed</td>
+                </tr>
+                <tr>
+                    <td>12</td>
+                    <td>Delete a book through the confirmation block</td>
+                    <td>Removed, redirected to <code>/shelf</code></td>
+                </tr>
+                <tr>
+                    <td>13</td>
+                    <td>Refresh after any POST</td>
+                    <td>No duplicate submission</td>
+                </tr>
+                <tr>
+                    <td>14</td>
+                    <td>
+                        <code>/api/books</code>, <code>/api/books/:id</code>,
+                        <code>/api/stats</code>
+                    </td>
+                    <td>Valid JSON, correct status codes</td>
+                </tr>
+                <tr>
+                    <td>15</td>
+                    <td><code>/api/nope</code> and <code>/nope</code></td>
+                    <td>JSON 404, then HTML 404 page</td>
+                </tr>
+                <tr>
+                    <td>16</td>
+                    <td>Contact form: bad email, short message, valid</td>
+                    <td>
+                        400, 400, saved and visible at <code>/messages</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td>17</td>
+                    <td>Delete a message</td>
+                    <td>
+                        Removed from the page and from
+                        <code>messages.json</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td>18</td>
+                    <td>
+                        Check <code>access.log</code> and <code>/api/hits</code>
+                    </td>
+                    <td>Lines with status and ms; counts increase</td>
+                </tr>
+                <tr>
+                    <td>19</td>
+                    <td>
+                        Delete <code>books.json</code> and reload
+                        <code>/shelf</code>
+                    </td>
+                    <td>Empty state, no crash</td>
+                </tr>
+                <tr>
+                    <td>20</td>
+                    <td>Browser at 375px wide</td>
+                    <td>No horizontal scroll</td>
+                </tr>
+            </table>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >All 20 checks pass and are recorded in
+                    <code>NOTES.md</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >I wrote down at least 3 bugs I hit while building and how I
+                    fixed each one (cause, fix, one line each).</span
                 ></label
             >
 
             <h2>Stretch goals (optional)</h2>
             <ul>
                 <li>
-                    <code>GET /shelf/:id</code> renders
-                    <code>edit.ejs</code> for one book; send a 404 page if the
-                    id does not exist.
+                    A "reading goal" form (target number of finished books)
+                    saved in its own JSON file, with a progress bar on
+                    <code>/shelf</code>.
+                </li>
+                <li>Group the shelf by genre with a heading per genre.</li>
+                <li>
+                    Edit a note in place using the same
+                    <code>&lt;details&gt;</code> + PUT pattern.
                 </li>
                 <li>
-                    <code>GET /api/books</code> returns the list as JSON with
-                    <code>res.json</code>.
-                </li>
-                <li>Guard against duplicate titles by the same author.</li>
-                <li>Show books grouped by status in three lists.</li>
-                <li>
-                    Add a "Mark as finished" one-click button using a PUT form
-                    with a hidden input.
+                    A "Surprise me" route that redirects to a random
+                    <code>to-read</code> book.
                 </li>
             </ul>
 
             <h2>Submission and marking</h2>
             <p>
-                Submit the folder <b>without</b> <code>node_modules</code>, plus
-                a <code>NOTES.md</code> with the answers below.
+                Submit the folder <b>without</b> <code>node_modules</code> and
+                <code>access.log</code>, with <code>README.md</code> and
+                <code>NOTES.md</code>.
             </p>
             <h3>Questions for NOTES.md</h3>
             <ol>
@@ -908,11 +1338,38 @@ book-shelf/
                 </li>
                 <li>
                     Why redirect after a POST instead of rendering directly?
+                    When do you render directly instead (see C2)?
                 </li>
-                <li>Why must the 404 handler be registered last?</li>
+                <li>
+                    Why must the 404 handler be registered last, and why can
+                    <code>/shelf/:id</code> and
+                    <code>/shelf/status/:status</code> conflict? How did you
+                    order them?
+                </li>
                 <li>
                     What is the difference between <code>res.send</code>,
-                    <code>res.json</code> and <code>res.sendFile</code>?
+                    <code>res.json</code>, <code>res.render</code>,
+                    <code>res.sendFile</code> and <code>res.redirect</code>?
+                    Give one use of each from your project.
+                </li>
+                <li>
+                    Why does <code>readFile</code> return a string, and what do
+                    <code>JSON.parse</code> and
+                    <code>JSON.stringify(data, null, 2)</code> each do?
+                </li>
+                <li>
+                    Your counter and logger use module-level state. What happens
+                    to it when the server restarts, and what would you need to
+                    keep it?
+                </li>
+                <li>
+                    Which status code did you use for validation errors,
+                    duplicates, missing items and blocked methods, and why
+                    those?
+                </li>
+                <li>
+                    Two requests add a book at the same moment. Could one be
+                    lost with your <code>saveBooks()</code>? Explain.
                 </li>
             </ol>
 
@@ -922,37 +1379,55 @@ book-shelf/
                     <th>Marks</th>
                 </tr>
                 <tr>
-                    <td>Setup, scripts, ES modules, file structure</td>
-                    <td>10</td>
+                    <td>Setup, scripts, ES modules, structure, seed script</td>
+                    <td>8</td>
                 </tr>
                 <tr>
                     <td>
-                        Middleware (custom logger, static, urlencoded, morgan,
-                        method-override)
+                        Middleware (logger with timing and file, counter, method
+                        guard, static, urlencoded, morgan, method-override,
+                        ordering)
                     </td>
-                    <td>20</td>
+                    <td>17</td>
                 </tr>
                 <tr>
-                    <td>Part A routes and contact form with validation</td>
-                    <td>15</td>
-                </tr>
-                <tr>
-                    <td>Part B CRUD routes with params and redirect</td>
-                    <td>25</td>
+                    <td>Part A pages and contact form</td>
+                    <td>7</td>
                 </tr>
                 <tr>
                     <td>
-                        EJS views (conditionals, loops, pre-selected select,
-                        forms)
+                        Part B and C routes: CRUD, params, filters, notes,
+                        redirects, status codes
                     </td>
-                    <td>15</td>
+                    <td>22</td>
                 </tr>
                 <tr>
-                    <td>Persistence (load, save, ENOENT handling, UUIDs)</td>
+                    <td>
+                        Validation and error handling (400, 404, 405, 409, 500)
+                    </td>
+                    <td>12</td>
+                </tr>
+                <tr>
+                    <td>
+                        EJS views (conditionals, loops, pre-filled forms,
+                        errors, stats)
+                    </td>
                     <td>10</td>
                 </tr>
                 <tr>
-                    <td>Code cleanliness and NOTES.md answers</td>
+                    <td>Persistence and JSON API</td>
+                    <td>8</td>
+                </tr>
+                <tr>
+                    <td>CSS and responsiveness</td>
+                    <td>6</td>
+                </tr>
+                <tr>
+                    <td>README, git history, test table</td>
+                    <td>5</td>
+                </tr>
+                <tr>
+                    <td>NOTES.md answers</td>
                     <td>5</td>
                 </tr>
                 <tr>
@@ -994,6 +1469,24 @@ book-shelf/
                         file is in <code>views/</code>, the
                         <code>view engine</code> is set, and the name passed to
                         <code>res.render</code> has no extension.
+                    </li>
+                    <li>
+                        Declare <code>/shelf/status/:status</code> before
+                        <code>/shelf/:id</code>, otherwise "status" is treated
+                        as an id.
+                    </li>
+                    <li>
+                        Keep typed values after an error by passing
+                        <code>values</code> back to <code>res.render</code> and
+                        using <code>value="&lt;%= values.title %&gt;"</code>.
+                    </li>
+                    <li>
+                        Timing middleware:
+                        <code
+                            >const start = Date.now(); res.on("finish", () =&gt;
+                            { /* log res.statusCode, Date.now() - start */ });
+                            next();</code
+                        >
                     </li>
                     <li>
                         <code>req.body</code> is <code>undefined</code>?
