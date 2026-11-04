@@ -91,10 +91,17 @@ app.route(`/shelf/:id`)
         const author = req.body.author?.trim();
         let status = req.body.status?.trim();
 
-        if (!VALID_STATUSES.includes(status)) {
+        const existing = books.find((book) => book.id === id);
+        if (!existing) {
+            return res.status(404).send(`Book not found.`);
         }
 
-        if (title && author && status) {
+        // invalid or missing status: keep the old one
+        if (!VALID_STATUSES.includes(status)) {
+            status = existing.status;
+        }
+
+        if (title && author) {
             books = books.map((book) =>
                 book.id === id ? { ...book, status, title, author } : book,
             );
