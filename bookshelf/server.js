@@ -71,8 +71,7 @@ app.route(`/shelf`)
     .post(async (req, res) => {
         const title = req.body.title?.trim();
         const author = req.body.author?.trim();
-        let status = req.body.status?.trim();
-        if (title && author && status) {
+        if (title && author) {
             books.push({ id: uuidv4(), title, author, status: `to-read` });
         }
         await saveBooks();

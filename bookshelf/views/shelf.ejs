@@ -4,16 +4,46 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title><%=title%></title>
+        <link rel="stylesheet" href="/style.css" />
     </head>
     <body>
         <h1><%=title%></h1>
+
+        <form action="/shelf" method="post">
+            <input type="text" name="title" placeholder="Book title" />
+            <input type="text" name="author" placeholder="Author" />
+            <button>Add</button>
+        </form>
+
+        <% const finished = books.filter(b => b.status === "finished").length; %>
+        <p><%= books.length %> books, <%= finished %> finished</p>
+
         <% if (books.length === 0) { %>
             <p>No books yet! Add one.</p>
         <% } else { %>
             <ul>
                 <% books.forEach(book => { %>
                     <li>
-                        <%= book.title %>
+                        <strong><%= book.title %></strong> by <%= book.author %>
+                        (<%= book.status %>)
+
+                        <details style="display: inline">
+                            <summary>Edit</summary>
+                            <form action="/shelf/<%= book.id %>?_method=PUT" method="post">
+                                <input type="text" name="title" value="<%= book.title %>" required />
+                                <input type="text" name="author" value="<%= book.author %>" required />
+                                <select name="status">
+                                    <% ["to-read", "reading", "finished"].forEach(s => { %>
+                                        <option value="<%= s %>" <%= book.status === s ? "selected" : "" %>><%= s %></option>
+                                    <% }) %>
+                                </select>
+                                <button>Save</button>
+                            </form>
+                        </details>
+
+                        <form action="/shelf/<%= book.id %>?_method=DELETE" method="post">
+                            <button>Delete</button>
+                        </form>
                     </li>
                 <% }) %>
             </ul>
