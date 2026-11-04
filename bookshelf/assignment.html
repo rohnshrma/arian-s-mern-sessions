@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Express Practical Assignment</title>
+        <style>
+            :root {
+                --bg: #f4f5f2;
+                --fg: #1f2421;
+                --muted: #5f6b63;
+                --card: #ffffff;
+                --line: #d9ddd6;
+                --accent: #2d8a2d;
+                --accent-soft: #e4f2e1;
+                --code-bg: #ebeee8;
+                --term-bg: #1b1f1c;
+                --term-fg: #d7e3d4;
+                --warn: #fff5d6;
+                --warn-line: #d9a900;
+                --head: #111;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #121513;
+                    --fg: #d9e0d6;
+                    --muted: #8a968b;
+                    --card: #1a1e1b;
+                    --line: #2c332d;
+                    --accent: #6cc24a;
+                    --accent-soft: #1d2b1b;
+                    --code-bg: #232924;
+                    --term-bg: #0c0e0d;
+                    --term-fg: #cfe0cb;
+                    --warn: #2b2713;
+                    --warn-line: #8a7320;
+                    --head: #f2f6f0;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--fg);
+                font:
+                    16px/1.65 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+            }
+            .mono,
+            h1,
+            h2,
+            h3,
+            th,
+            .pill,
+            summary {
+                font-family:
+                    ui-monospace, "SF Mono", Consolas, "Cascadia Code",
+                    monospace;
+            }
+            .wrap {
+                max-width: 880px;
+                margin: 0 auto;
+                padding: 0 16px 80px;
+            }
+            .topbar {
+                background: var(--term-bg);
+                color: var(--term-fg);
+                border-bottom: 3px solid #6cc24a;
+            }
+            .topbar .in {
+                max-width: 880px;
+                margin: 0 auto;
+                padding: 10px 16px;
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                font:
+                    0.85rem ui-monospace,
+                    Consolas,
+                    monospace;
+            }
+            .topbar b {
+                color: #6cc24a;
+            }
+            .hex {
+                width: 20px;
+                height: 22px;
+                background: #6cc24a;
+                clip-path: polygon(
+                    50% 0,
+                    100% 25%,
+                    100% 75%,
+                    50% 100%,
+                    0 75%,
+                    0 25%
+                );
+                flex: none;
+            }
+            .hero {
+                padding: 34px 0 8px;
+            }
+            h1 {
+                font-size: 2.1rem;
+                line-height: 1.15;
+                margin: 0 0 8px;
+                color: var(--head);
+                letter-spacing: -0.5px;
+            }
+            h1 em {
+                font-style: normal;
+                color: var(--accent);
+            }
+            h2 {
+                font-size: 1.25rem;
+                margin: 46px 0 10px;
+                padding: 6px 0 0;
+                border-top: 1px solid var(--line);
+                color: var(--head);
+            }
+            h2::before {
+                content: "// ";
+                color: var(--accent);
+            }
+            h3 {
+                font-size: 1rem;
+                margin: 24px 0 6px;
+                color: var(--accent);
+            }
+            h3::before {
+                content: "> ";
+                opacity: 0.7;
+            }
+            p {
+                margin: 8px 0;
+            }
+            .sub {
+                color: var(--muted);
+                margin: 0 0 14px;
+                max-width: 62ch;
+            }
+            .meta {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 14px 0 18px;
+            }
+            .pill {
+                background: var(--accent-soft);
+                color: var(--accent);
+                border: 1px solid var(--accent);
+                border-radius: 4px;
+                padding: 2px 10px;
+                font-size: 0.78rem;
+                font-weight: 600;
+            }
+            .pill.ex {
+                background: var(--head);
+                color: var(--bg);
+                border-color: var(--head);
+            }
+            code {
+                background: var(--code-bg);
+                padding: 1px 6px;
+                border-radius: 4px;
+                font:
+                    0.88em ui-monospace,
+                    Consolas,
+                    monospace;
+                color: var(--fg);
+            }
+            .term {
+                background: var(--term-bg);
+                color: var(--term-fg);
+                border-radius: 8px;
+                overflow: hidden;
+                margin: 14px 0;
+                border: 1px solid var(--line);
+            }
+            .term .bar2 {
+                display: flex;
+                gap: 6px;
+                padding: 8px 12px;
+                background: #000;
+            }
+            .term .bar2 i {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: #444;
+            }
+            .term .bar2 i:first-child {
+                background: #ff5f56;
+            }
+            .term .bar2 i:nth-child(2) {
+                background: #ffbd2e;
+            }
+            .term .bar2 i:nth-child(3) {
+                background: #27c93f;
+            }
+            .term pre,
+            pre {
+                margin: 0;
+            }
+            pre {
+                background: var(--term-bg);
+                color: var(--term-fg);
+                padding: 12px 16px;
+                border-radius: 8px;
+                overflow-x: auto;
+                font:
+                    0.86rem/1.55 ui-monospace,
+                    Consolas,
+                    monospace;
+                margin: 10px 0;
+            }
+            .term pre {
+                border-radius: 0;
+                margin: 0;
+            }
+            pre code {
+                background: none;
+                padding: 0;
+                color: inherit;
+            }
+            .g {
+                color: #6cc24a;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 14px 18px;
+                margin: 12px 0;
+            }
+            .note {
+                background: var(--warn);
+                border: 1px solid var(--warn-line);
+                border-left: 4px solid var(--warn-line);
+                border-radius: 6px;
+                padding: 10px 16px;
+                margin: 14px 0;
+            }
+            ul,
+            ol {
+                padding-left: 22px;
+                margin: 8px 0;
+            }
+            li {
+                margin: 4px 0;
+            }
+            li::marker {
+                color: var(--accent);
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 10px 0;
+                font-size: 0.92rem;
+                display: block;
+                overflow-x: auto;
+                background: var(--card);
+            }
+            th,
+            td {
+                border: 1px solid var(--line);
+                padding: 7px 10px;
+                text-align: left;
+                vertical-align: top;
+            }
+            th {
+                background: var(--term-bg);
+                color: #6cc24a;
+                font-size: 0.82rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            label.task {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                padding: 6px 10px;
+                margin: 3px 0;
+                cursor: pointer;
+                border-left: 3px solid var(--line);
+                border-radius: 0 6px 6px 0;
+            }
+            label.task:hover {
+                background: var(--accent-soft);
+                border-left-color: var(--accent);
+            }
+            label.task input {
+                margin-top: 6px;
+                accent-color: var(--accent);
+                width: 16px;
+                height: 16px;
+                flex: none;
+            }
+            label.task input:checked + span {
+                color: var(--muted);
+                text-decoration: line-through;
+            }
+            .progress {
+                position: sticky;
+                top: 0;
+                background: var(--bg);
+                padding: 10px 0;
+                z-index: 5;
+                border-bottom: 1px solid var(--line);
+                margin-top: 24px;
+                font-family: ui-monospace, Consolas, monospace;
+            }
+            .bar {
+                height: 8px;
+                background: var(--line);
+                border-radius: 2px;
+                overflow: hidden;
+            }
+            .bar i {
+                display: block;
+                height: 100%;
+                width: 0;
+                background: #6cc24a;
+                transition: width 0.2s;
+            }
+            details {
+                margin: 8px 0;
+            }
+            summary {
+                cursor: pointer;
+                color: var(--accent);
+                font-weight: 600;
+            }
+            .tree {
+                white-space: pre;
+            }
+            footer {
+                margin-top: 50px;
+                color: var(--muted);
+                font:
+                    0.8rem ui-monospace,
+                    Consolas,
+                    monospace;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="topbar">
+            <div class="in">
+                <span class="hex"></span><span><b>node</b> server.js</span
+                ><span style="margin-left: auto; opacity: 0.7"
+                    >listening on :5500</span
+                >
+            </div>
+        </div>
+        <div class="wrap">
+            <div class="hero">
+                <h1>Express <em>Practical</em> Assignment:<br />Book Shelf</h1>
+                <p class="sub">
+                    Build a small server-rendered app that uses everything from
+                    the Express sessions: static files, middleware, routing,
+                    forms, EJS, method-override and JSON-file storage.
+                </p>
+                <div class="meta">
+                    <span class="pill ex">express 5</span
+                    ><span class="pill">node ESM</span
+                    ><span class="pill">ejs</span>
+                    <span class="pill">2 parts</span>
+                </div>
+                <div class="term">
+                    <div class="bar2"><i></i><i></i><i></i></div>
+                    <pre><span class="g">$</span> npm init -y
+<span class="g">$</span> npm i express ejs method-override morgan uuid
+<span class="g">$</span> npm run dev
+Server started on port  5500</pre>
+                </div>
+            </div>
+
+            <div class="note">
+                <b>Rules.</b> Use only what was taught in
+                <code>EXPRESS INTRO/to-do-list</code> and <code>TDL</code>, plus
+                <code>fs/promises</code> from the Node sessions. No databases,
+                no <code>express.Router</code>, no cookies or sessions, no
+                front-end frameworks. Type the code yourself instead of
+                copy-pasting from the class projects.
+            </div>
+
+            <h2>What you are building</h2>
+            <p>
+                <b>Book Shelf</b>, a personal reading list. Part A is a small
+                static site with a form. Part B is the dynamic shelf where you
+                add, edit and delete books. Both parts live in one project and
+                one server.
+            </p>
+
+            <h3>Concepts checklist (all must appear in your code)</h3>
+            <table>
+                <tr>
+                    <th>Concept</th>
+                    <th>Where you use it</th>
+                </tr>
+                <tr>
+                    <td>
+                        <code>import express</code>,
+                        <code>"type": "module"</code>, <code>app.listen</code>
+                    </td>
+                    <td>Setup</td>
+                </tr>
+                <tr>
+                    <td>
+                        npm scripts <code>start</code> and
+                        <code>dev</code> (nodemon)
+                    </td>
+                    <td>Setup</td>
+                </tr>
+                <tr>
+                    <td>Custom middleware with <code>next()</code></td>
+                    <td>Request logger</td>
+                </tr>
+                <tr>
+                    <td><code>express.static</code></td>
+                    <td>Part A: <code>public/</code> folder, CSS</td>
+                </tr>
+                <tr>
+                    <td><code>app.route().get().post()</code> chaining</td>
+                    <td>Parts A and B</td>
+                </tr>
+                <tr>
+                    <td>
+                        <code>res.sendFile</code>, <code>res.send</code>,
+                        <code>res.json</code>, <code>res.status</code>
+                    </td>
+                    <td>Part A pages and the 404</td>
+                </tr>
+                <tr>
+                    <td>
+                        <code>express.urlencoded</code> and
+                        <code>req.body</code>
+                    </td>
+                    <td>Contact form and book forms</td>
+                </tr>
+                <tr>
+                    <td><code>req.params</code> (route params)</td>
+                    <td>Edit and delete a book</td>
+                </tr>
+                <tr>
+                    <td><code>morgan</code></td>
+                    <td>Part B logging</td>
+                </tr>
+                <tr>
+                    <td>
+                        <code>ejs</code>, <code>app.set("view engine")</code>,
+                        <code>res.render</code>
+                    </td>
+                    <td>Part B views</td>
+                </tr>
+                <tr>
+                    <td>
+                        <code>method-override</code> with
+                        <code>?_method=PUT / DELETE</code>
+                    </td>
+                    <td>Edit and delete</td>
+                </tr>
+                <tr>
+                    <td><code>res.redirect</code> (Post/Redirect/Get)</td>
+                    <td>After every write</td>
+                </tr>
+                <tr>
+                    <td><code>uuid</code></td>
+                    <td>Book IDs</td>
+                </tr>
+                <tr>
+                    <td>
+                        <code>readFile</code> / <code>writeFile</code> +
+                        <code>JSON.parse</code> / <code>stringify</code>
+                    </td>
+                    <td>Persistence</td>
+                </tr>
+                <tr>
+                    <td>Catch-all 404 middleware placed last</td>
+                    <td>End of <code>server.js</code></td>
+                </tr>
+            </table>
+
+            <div class="progress">
+                <div class="bar"><i id="bar"></i></div>
+                <small id="pct" style="color: var(--muted)">0% complete</small>
+            </div>
+
+            <h2>Part 0: Project setup</h2>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Create a folder <code>book-shelf</code> and run
+                    <code>npm init -y</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Set <code>"type": "module"</code> in
+                    <code>package.json</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Install:
+                    <code>npm i express ejs method-override morgan uuid</code>
+                    and <code>npm i -D nodemon</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Add scripts <code>"start": "node server.js"</code> and
+                    <code>"dev": "nodemon server.js"</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Add a <code>.gitignore</code> that ignores
+                    <code>node_modules</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Create the structure below.</span
+                ></label
+            >
+            <pre class="tree">
+book-shelf/
+├── server.js
+├── books.json          (created or seeded with [])
+├── package.json
+├── public/
+│   ├── index.html
+│   ├── about.html
+│   ├── contact.html
+│   └── style.css
+└── views/
+    ├── shelf.ejs
+    └── edit.ejs        (optional, see stretch)</pre
+            >
+
+            <h2>Part A: Static site and middleware</h2>
+            <p>
+                Port: <code>5500</code>. All code goes in
+                <code>server.js</code>.
+            </p>
+
+            <h3>A1. Custom logger middleware</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Write your own
+                    <code>app.use((req,res,next)=>{...})</code> that logs the
+                    method, the URL and the time, e.g.
+                    <code>[10:42:01] GET /about</code>, then calls
+                    <code>next()</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Prove what happens if you forget <code>next()</code>. Write
+                    one sentence about it in <code>NOTES.md</code>.</span
+                ></label
+            >
+
+            <h3>A2. Static files and pages</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Serve <code>public/</code> with
+                    <code>express.static</code>. <code>style.css</code> must
+                    load on every HTML page.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>GET /</code> returns <code>index.html</code> and
+                    <code>GET /about</code> returns <code>about.html</code>,
+                    both with <code>res.sendFile</code> and
+                    <code>app.route()</code>. Build the path from
+                    <code>process.cwd()</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Home page has a heading, a short intro and links to About,
+                    Contact and the Shelf (<code>/shelf</code>).</span
+                ></label
+            >
+
+            <h3>A3. Contact form</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Use <code>app.route("/contact")</code> and chain
+                    <code>.get()</code> (sends <code>contact.html</code>) and
+                    <code>.post()</code> on the same route.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >The form has <code>name</code>, <code>email</code> and
+                    <code>message</code> inputs. Register
+                    <code>express.urlencoded({ extended: true })</code> before
+                    the routes.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >In <code>.post()</code>,
+                    <code>console.log(req.body)</code> and respond with
+                    <code>res.send(...)</code> containing a thank-you using the
+                    submitted name.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >If <code>name</code> or <code>message</code> is empty
+                    (after <code>trim()</code>), respond with
+                    <code
+                        >res.status(400).send("Name and message are
+                        required")</code
+                    >.</span
+                ></label
+            >
+
+            <h2>Part B: The dynamic shelf</h2>
+
+            <h3>B1. Storage</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Import <code>readFile</code> and
+                    <code>writeFile</code> from
+                    <code>node:fs/promises</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Build <code>DATA_FILE</code> with
+                    <code>new URL("./books.json", import.meta.url)</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>loadBooks()</code> parses the file and returns
+                    <code>[]</code> if the error code is <code>ENOENT</code>;
+                    any other error is re-thrown.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>saveBooks()</code> writes pretty JSON (<code
+                        >JSON.stringify(books, null, 2)</code
+                    >). Load once at startup with top-level
+                    <code>await</code> into <code>let books</code>.</span
+                ></label
+            >
+
+            <h3>B2. Middleware setup</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>app.use(morgan("dev"))</code>,
+                    <code>app.set("view engine", "ejs")</code>,
+                    <code>app.use(methodOverride("_method"))</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Notice that your Part A logger and morgan both print. Keep
+                    both, and add a comment saying why morgan is better for
+                    production.</span
+                ></label
+            >
+
+            <h3>B3. Routes</h3>
+            <p>
+                A book looks like
+                <code>{ id, title, author, status }</code> where
+                <code>status</code> is <code>"to-read"</code>,
+                <code>"reading"</code> or <code>"finished"</code>.
+            </p>
+            <table>
+                <tr>
+                    <th>Method + URL</th>
+                    <th>What it must do</th>
+                </tr>
+                <tr>
+                    <td><code>GET /shelf</code></td>
+                    <td>
+                        Render <code>shelf</code> with
+                        <code>{ title: "My Book Shelf", books }</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>POST /shelf</code></td>
+                    <td>
+                        Trim <code>title</code> and <code>author</code>; if both
+                        exist, push
+                        <code
+                            >{ id: uuidv4(), title, author, status: "to-read"
+                            }</code
+                        >, save, then <code>res.redirect("/shelf")</code>.
+                        Ignore empty submissions.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>PUT /shelf/:id</code></td>
+                    <td>
+                        Update <code>title</code>, <code>author</code> and
+                        <code>status</code> for that id using
+                        <code>req.params.id</code> and <code>map</code> with the
+                        spread operator. Save, redirect.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>DELETE /shelf/:id</code></td>
+                    <td>
+                        Remove the book with <code>filter</code>. Save,
+                        redirect.
+                    </td>
+                </tr>
+            </table>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Use <code>app.route("/shelf")</code> and
+                    <code>app.route("/shelf/:id")</code> with chained
+                    methods.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Every handler that touches the file is
+                    <code>async</code> and <code>await</code>s
+                    <code>saveBooks()</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Reject an invalid <code>status</code> value on PUT (keep
+                    the old one).</span
+                ></label
+            >
+
+            <div class="note">
+                <b>Order gotcha.</b> In class, <code>/:id</code> sat on the same
+                level as <code>/</code>. Here you use <code>/shelf/:id</code>,
+                because a bare <code>/:id</code> would swallow
+                <code>/about</code> and <code>/contact</code>. Order matters in
+                Express: static and routes first, 404 last.
+            </div>
+
+            <h3>B4. Views (EJS)</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>shelf.ejs</code> uses
+                    <code>&lt;%= title %&gt;</code> in the
+                    <code>&lt;title&gt;</code> and an
+                    <code>&lt;h1&gt;</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >An add form: <code>POST /shelf</code> with
+                    <code>title</code> and <code>author</code> inputs.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >If <code>books.length === 0</code>, show "No books yet! Add
+                    one." Otherwise loop with <code>forEach</code> inside
+                    <code>&lt;ul&gt;</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Each book shows title, author and status, plus an Edit form
+                    (inside <code>&lt;details&gt;</code>) posting to
+                    <code>/shelf/&lt;%= book.id %&gt;?_method=PUT</code> with a
+                    status <code>&lt;select&gt;</code> that has the current
+                    value pre-selected.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Each book has a Delete form posting to
+                    <code>?_method=DELETE</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Show a counter such as "3 books, 1 finished" computed in
+                    the template or in the route and passed to
+                    <code>res.render</code>.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Link <code>public/style.css</code> in the EJS page too
+                    (static still works).</span
+                ></label
+            >
+
+            <h3>B5. The 404</h3>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Last in <code>server.js</code>:
+                    <code
+                        >app.use((req,res)=>res.status(404).json({ error: "Route
+                        not found" }))</code
+                    >.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Check that <code>/nope</code> returns the JSON with status
+                    404 and that <code>/about</code> and
+                    <code>/shelf</code> still work.</span
+                ></label
+            >
+
+            <h2>Test it yourself</h2>
+            <p>
+                Do all of these and tick them off. Paste screenshots or terminal
+                output into <code>NOTES.md</code>.
+            </p>
+            <label class="task"
+                ><input type="checkbox" /><span
+                    ><code>npm run dev</code> starts the server and restarts
+                    when you save a file.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Add 3 books, edit one to <code>finished</code>, delete one,
+                    then stop and restart the server. The data is still
+                    there.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Open <code>books.json</code>. Every book has a UUID.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Submit an empty add form: nothing is added and the page
+                    does not crash.</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Refresh after adding a book: no duplicate (this is why you
+                    redirect).</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >Contact form with an empty message returns status 400
+                    (check the Network tab).</span
+                ></label
+            >
+            <label class="task"
+                ><input type="checkbox" /><span
+                    >The terminal shows both your logger line and a morgan line
+                    for every request.</span
+                ></label
+            >
+
+            <h2>Stretch goals (optional)</h2>
+            <ul>
+                <li>
+                    <code>GET /shelf/:id</code> renders
+                    <code>edit.ejs</code> for one book; send a 404 page if the
+                    id does not exist.
+                </li>
+                <li>
+                    <code>GET /api/books</code> returns the list as JSON with
+                    <code>res.json</code>.
+                </li>
+                <li>Guard against duplicate titles by the same author.</li>
+                <li>Show books grouped by status in three lists.</li>
+                <li>
+                    Add a "Mark as finished" one-click button using a PUT form
+                    with a hidden input.
+                </li>
+            </ul>
+
+            <h2>Submission and marking</h2>
+            <p>
+                Submit the folder <b>without</b> <code>node_modules</code>, plus
+                a <code>NOTES.md</code> with the answers below.
+            </p>
+            <h3>Questions for NOTES.md</h3>
+            <ol>
+                <li>
+                    What happens if a middleware does not call
+                    <code>next()</code> and does not send a response?
+                </li>
+                <li>
+                    Why does <code>express.urlencoded</code> have to come before
+                    the routes that read <code>req.body</code>?
+                </li>
+                <li>
+                    Why do the forms use <code>method="post"</code> with
+                    <code>?_method=PUT</code> instead of
+                    <code>method="put"</code>?
+                </li>
+                <li>
+                    Why redirect after a POST instead of rendering directly?
+                </li>
+                <li>Why must the 404 handler be registered last?</li>
+                <li>
+                    What is the difference between <code>res.send</code>,
+                    <code>res.json</code> and <code>res.sendFile</code>?
+                </li>
+            </ol>
+
+            <table>
+                <tr>
+                    <th>Area</th>
+                    <th>Marks</th>
+                </tr>
+                <tr>
+                    <td>Setup, scripts, ES modules, file structure</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>
+                        Middleware (custom logger, static, urlencoded, morgan,
+                        method-override)
+                    </td>
+                    <td>20</td>
+                </tr>
+                <tr>
+                    <td>Part A routes and contact form with validation</td>
+                    <td>15</td>
+                </tr>
+                <tr>
+                    <td>Part B CRUD routes with params and redirect</td>
+                    <td>25</td>
+                </tr>
+                <tr>
+                    <td>
+                        EJS views (conditionals, loops, pre-selected select,
+                        forms)
+                    </td>
+                    <td>15</td>
+                </tr>
+                <tr>
+                    <td>Persistence (load, save, ENOENT handling, UUIDs)</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>Code cleanliness and NOTES.md answers</td>
+                    <td>5</td>
+                </tr>
+                <tr>
+                    <td><b>Total</b></td>
+                    <td><b>100</b></td>
+                </tr>
+            </table>
+
+            <details>
+                <summary>Hints (open only after trying)</summary>
+                <ul>
+                    <li>
+                        <code
+                            >res.sendFile(process.cwd() +
+                            "/public/about.html")</code
+                        >
+                        is the pattern from class.
+                    </li>
+                    <li>
+                        Update one item without mutating:
+                        <code
+                            >books.map(b =&gt; b.id === id ? { ...b, title,
+                            author, status } : b)</code
+                        >.
+                    </li>
+                    <li>
+                        Pre-select an option in EJS:
+                        <code
+                            >&lt;option value="reading" &lt;%= book.status ===
+                            "reading" ? "selected" : "" %&gt;&gt;</code
+                        >.
+                    </li>
+                    <li>
+                        <code>req.body.title?.trim()</code> avoids a crash when
+                        the field is missing.
+                    </li>
+                    <li>
+                        Nothing renders on <code>/shelf</code>? Check that the
+                        file is in <code>views/</code>, the
+                        <code>view engine</code> is set, and the name passed to
+                        <code>res.render</code> has no extension.
+                    </li>
+                    <li>
+                        <code>req.body</code> is <code>undefined</code>?
+                        <code>urlencoded</code> is registered after your route,
+                        or the form input has no <code>name</code>.
+                    </li>
+                </ul>
+            </details>
+
+            <footer>
+                // end of assignment. ship it with: git commit -m "feat: book
+                shelf"
+            </footer>
+        </div>
+
+        <script>
+            const boxes = [...document.querySelectorAll("label.task input")];
+            const key = "express-assignment-v1";
+            let saved = [];
+            try {
+                saved = JSON.parse(localStorage.getItem(key)) || [];
+            } catch (e) {}
+            boxes.forEach((b, i) => {
+                b.checked = !!saved[i];
+            });
+            function update() {
+                const done = boxes.filter((b) => b.checked).length;
+                const p = Math.round((done / boxes.length) * 100);
+                document.getElementById("bar").style.width = p + "%";
+                document.getElementById("pct").textContent =
+                    p + "% complete (" + done + " of " + boxes.length + ")";
+                try {
+                    localStorage.setItem(
+                        key,
+                        JSON.stringify(boxes.map((b) => b.checked)),
+                    );
+                } catch (e) {}
+            }
+            boxes.forEach((b) => b.addEventListener("change", update));
+            update();
+        </script>
+    </body>
+</html>
