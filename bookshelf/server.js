@@ -1,5 +1,7 @@
 import express from "express";
 import { readFile, writeFile } from "node:fs/promises";
+import morgan from "morgan";
+import methodOverride from "method-override";
 const app = express();
 
 const PORT = 5500;
@@ -22,18 +24,21 @@ async function saveBooks() {
 
 let books = await loadBooks();
 
-app.use((req, res, next) => {
-    const now = new Date();
-    console.log(
-        `[${now.getHours().toString().padStart(2, `0`)}:${now.getMinutes().toString().padStart(2, `0`)}:${now.getSeconds().toString().padStart(2, `0`)}]`,
-        req.method,
-        req.url,
-    );
-    next();
-});
+// app.use((req, res, next) => {
+//     const now = new Date();
+//     console.log(
+//         `[${now.getHours().toString().padStart(2, `0`)}:${now.getMinutes().toString().padStart(2, `0`)}:${now.getSeconds().toString().padStart(2, `0`)}]`,
+//         req.method,
+//         req.url,
+//     );
+//     next();
+// });
 
 app.use(express.static(`public`));
 app.use(express.urlencoded({ extended: true }));
+app.use(morgan("dev"));
+app.set(`view engine`, `ejs`);
+app.use(methodOverride(`_method`));
 
 app.route("/").get((req, res) => {
     res.sendFile(process.cwd() + "/public/index.html");
