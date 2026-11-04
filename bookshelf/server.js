@@ -1,8 +1,26 @@
 import express from "express";
+import { readFile, writeFile } from "node:fs/promises";
+const app = express();
 
 const PORT = 5500;
 
-const app = express();
+const DATA_FILE = new URL(`./books.json`, import.meta.url);
+
+async function loadBooks() {
+    try {
+        const data = await readFile(DATA_FILE, `utf-8`);
+        return JSON.parse(data);
+    } catch (err) {
+        if (err.code === `ENOENT`) return [];
+        throw err;
+    }
+}
+
+async function saveBooks() {
+    await writeFile(DATA_FILE, JSON.stringify(books, null, 2));
+}
+
+let books = await loadBooks();
 
 app.use((req, res, next) => {
     const now = new Date();
