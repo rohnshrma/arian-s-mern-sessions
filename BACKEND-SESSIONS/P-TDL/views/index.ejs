@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Archivo+Black&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Served from "public" by express.static -->
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <p class="tag">SYS.ONLINE // v1.0</p>
+        <h1><%= title %></h1>
+        <p class="count"><%= todos.length %> ACTIVE DIRECTIVE<%= todos.length === 1 ? "" : "S" %></p>
+      </header>
+
+      <!-- CREATE: plain form POST to /todo -->
+      <form action="/todo" method="post" class="add" autocomplete="off">
+        <input type="text" name="title" placeholder="ENTER NEW DIRECTIVE..." required />
+        <button>ADD +</button>
+      </form>
+
+      <% if (todos.length === 0) { %>
+      <p class="empty">NO DIRECTIVES. SYSTEM IDLE.</p>
+      <% } else { %>
+      <ul class="list">
+        <% todos.forEach((todo, i) => { %>
+        <li class="item">
+          <span class="idx"><%= String(i + 1).padStart(2, "0") %></span>
+          <span class="title"><%= todo.title %></span>
+
+          <div class="actions">
+            <!-- UPDATE: <details> toggles the edit form, no JavaScript needed -->
+            <details class="edit-box">
+              <summary class="btn edit">EDIT</summary>
+              <form action="/todo/<%= todo.id %>?_method=PUT" method="post">
+                <input type="text" name="title" value="<%= todo.title %>" placeholder="enter title :" required />
+                <button class="btn save">SAVE</button>
+              </form>
+            </details>
+
+            <!-- DELETE: method-override turns this POST into DELETE -->
+            <form action="/todo/<%= todo.id %>?_method=DELETE" method="post">
+              <button type="submit" class="btn del">DEL</button>
+            </form>
+          </div>
+        </li>
+        <% }) %>
+      </ul>
+      <% } %>
+
+      <footer class="foot">// BUILT WITH NODE + EXPRESS + POSTGRES</footer>
+    </main>
+  </body>
+</html>
