@@ -9,7 +9,10 @@ export const findUserByEmail = async (email) => {
 };
 
 export const findUserById = async (id) => {
-  const result = await pool.query("SELECT *  from user where  id = $1", [id]);
+  // console.log("id in model", id);
+  const result = await pool.query("SELECT *  from users where id = $1", [id]);
+
+  // console.log("found user =>", result);
   return result.rows[0];
 };
 
@@ -19,5 +22,13 @@ export const createUser = async (email, password) => {
     [email, password],
   );
 
+  return result.rows[0];
+};
+
+export const saveSecret = async (id, secret) => {
+  const result = await pool.query(
+    "UPDATE users SET secret = $1 WHERE id = $2 RETURNING *",
+    [id, secret],
+  );
   return result.rows[0];
 };

@@ -5,6 +5,7 @@ const cleanEmail = (email) => email?.trim().toLowerCase();
 
 export const SHOW_HOME = (req, res) => res.render("home");
 export const SHOW_REGISTER = (req, res) => {
+  console.log("registered show triggered");
   if (req.isAuthenticated()) return res.redirect("/secrets");
 
   res.render("register");
@@ -19,6 +20,7 @@ export const SHOW_LOGIN = (req, res) => {
 };
 
 export const REGISTER = async (req, res) => {
+  console.log("registered submission triggered");
   try {
     const email = cleanEmail(req.body.email);
     const password = req.body.password;
