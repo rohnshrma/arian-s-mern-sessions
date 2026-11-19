@@ -5,8 +5,6 @@ import {
   SHOW_REGISTER,
   SHOW_LOGIN,
   REGISTER,
-  //   LOGIN,
-  SHOW_SECRETS,
 } from "../controllers/authController.js";
 import passport from "passport";
 
@@ -25,7 +23,5 @@ router
       failureMessage: true,
     }),
   );
-
-router.get("/secrets", SHOW_SECRETS);
 
 export default router;

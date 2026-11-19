@@ -78,5 +78,3 @@ export const REGISTER = async (req, res) => {
 //     res.status(500).send("Login Failed! Please try again.");
 //   }
 // };
-
-export const SHOW_SECRETS = (req, res) => res.redirect("/login");
