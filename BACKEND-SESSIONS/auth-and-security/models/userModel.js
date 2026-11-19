@@ -28,7 +28,7 @@ export const createUser = async (email, password) => {
 export const saveSecret = async (id, secret) => {
   const result = await pool.query(
     "UPDATE users SET secret = $1 WHERE id = $2 RETURNING *",
-    [id, secret],
+    [secret, id],
   );
   return result.rows[0];
 };

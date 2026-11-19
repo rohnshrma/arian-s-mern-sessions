@@ -1,0 +1,16 @@
+<%- include("partials/header") %>
+
+<section class="card narrow">
+  <h1>Submit a secret</h1>
+  <% if (typeof error !== "undefined" && error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/submit" method="post">
+    <label for="secret">Your secret</label>
+    <input type="text" id="secret" name="secret" maxlength="300" required />
+    <button class="btn" type="submit">Submit</button>
+  </form>
+  <p class="hint"><a href="/secrets">Back to secrets</a></p>
+</section>
+
+<%- include("partials/footer") %>
