@@ -27,8 +27,33 @@ export const createUser = async (email, password) => {
 
 export const saveSecret = async (id, secret) => {
   const result = await pool.query(
-    "UPDATE users SET secret = $1 WHERE id = $2 RETURNING *",
+    "UPDATE users SET secret = $2 WHERE id = $1 RETURNING *",
     [id, secret],
   );
+  return result.rows[0];
+};
+
+export const findUserByGoogleId = async (google_id) => {
+  const result = await pool.query("SELECT * FROM users WHERE google_id = $1", [
+    google_id,
+  ]);
+
+  return result.rows[0];
+};
+
+export const createGoogleUser = async (email, google_id) => {
+  const result = await pool.query(
+    "INSERT INTO users (email, google_id) VALUES ($1,$2) RETURNING *",
+    [email, google_id],
+  );
+  return result.rows[0];
+};
+
+export const linkGoogleId = async (user_id, google_id) => {
+  const result = await pool.query(
+    "UPDATE users SET google_id = $1 where id = $2 returning *",
+    [google_id, user_id],
+  );
+
   return result.rows[0];
 };

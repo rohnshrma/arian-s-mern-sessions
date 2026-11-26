@@ -1,0 +1,18 @@
+<%- include("partials/header") %>
+
+<section class="card narrow">
+  <h1>Submit</h1>
+
+  <% if (locals.error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+
+  <form action="/submit" method="post">
+    <label for="secret">Your secret</label>
+    <textarea id="secret" name="secret" rows="4" maxlength="300" placeholder="Whisper it here..." required></textarea>
+
+    <button class="btn" type="submit">Save secret</button>
+  </form>
+</section>
+
+<%- include("partials/footer") %>

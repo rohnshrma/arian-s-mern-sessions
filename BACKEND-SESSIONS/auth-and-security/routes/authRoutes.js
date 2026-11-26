@@ -26,6 +26,19 @@ router
     }),
   );
 
-router.get("/secrets", SHOW_SECRETS);
+// Google OAuth 2.0
+router.get(
+  "/auth/google",
+  passport.authenticate("google", { scope: ["profile", "email"] }),
+);
+
+router.get(
+  "/auth/google/secrets",
+  passport.authenticate("google", {
+    successRedirect: "/secrets",
+    failureRedirect: "/login",
+    failureMessage: true,
+  }),
+);
 
 export default router;

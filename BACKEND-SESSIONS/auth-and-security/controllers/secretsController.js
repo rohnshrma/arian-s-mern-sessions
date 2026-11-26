@@ -16,7 +16,7 @@ export const SUBMIT_SECRET = async (req, res) => {
         .render("submit", { error: "Please write some secret" });
     }
     await saveSecret(req.user.id, secret.slice(0, 300));
-    res.redirect("/secret");
+    res.redirect("/secrets");
   } catch (err) {
     console.error("err");
     res.status(500).send("Could Not save your secret.");

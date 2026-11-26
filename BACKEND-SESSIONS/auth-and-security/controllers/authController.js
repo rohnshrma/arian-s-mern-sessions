@@ -19,7 +19,7 @@ export const SHOW_LOGIN = (req, res) => {
   res.render("login", { error: message[message.length - 1] });
 };
 
-export const REGISTER = async (req, res) => {
+export const REGISTER = async (req, res, next) => {
   console.log("registered submission triggered");
   try {
     const email = cleanEmail(req.body.email);
