@@ -1,14 +1,8 @@
 import { Router } from "express";
-import {
-    GET_USERS,
-    ADD_USER,
-    GET_USER,
-    DELETE_USER,
-    UPDATE_USER,
-} from "../controllers/USERControllers.js";
+import { REGISTER, LOGIN } from "../controllers/userControllers.js";
 const router = Router();
 
-router.route("/").get(GET_USERS).post(ADD_USER);
-router.route("/:id").get(GET_USER).delete(DELETE_USER).put(UPDATE_USER);
+router.route("/register").post(REGISTER);
+router.route("/login").post(LOGIN);
 
 export default router;

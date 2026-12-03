@@ -4,6 +4,7 @@ import morgan from "morgan";
 import connectDB from "./config/db.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import { protect } from "./middlewares/auth.js";
 const app = express();
 config();
 
@@ -16,7 +17,7 @@ app.use(morgan("dev"));
 app.use(express.json());
 
 // routes
-app.use("/api/tasks", taskRoutes);
-app.use("/api/users", userRoutes);
+app.use("/api/auth", userRoutes);
+app.use("/api/tasks", protect, taskRoutes);
 
 app.listen(PORT, () => console.log("Server started on port :", PORT));

@@ -2,7 +2,7 @@ import Task from "../models/task.js";
 
 export const GET_TASKS = async (req, res) => {
   try {
-    const tasks = await Task.find({});
+    const tasks = await Task.find({ user: req.user._id });
     return res.status(200).json({
       data: tasks,
       status: "success",
@@ -25,6 +25,7 @@ export const ADD_TASK = async (req, res) => {
 
     const task = await Task.create({
       title,
+      user: req.user._id,
     });
 
     // const newTask = new Task({
@@ -47,7 +48,7 @@ export const ADD_TASK = async (req, res) => {
 export const GET_TASK = async (req, res) => {
   try {
     const { id } = req.params;
-    const task = await Task.findById(id);
+    const task = await Task.findByOne({ _id: id, user: req.user._id });
     if (!task) {
       return res.status(404).json({
         data: null,
@@ -70,7 +71,7 @@ export const GET_TASK = async (req, res) => {
 export const DELETE_TASK = async (req, res) => {
   try {
     const { id } = req.params;
-    const task = await Task.findById(id);
+    const task = await Task.findOne({ _id: id, user: req.user._id });
     if (!task) {
       return res.status(404).json({
         data: null,
@@ -79,7 +80,7 @@ export const DELETE_TASK = async (req, res) => {
       });
     }
 
-    await Task.findByIdAndDelete(id);
+    await Task.findByIdAndDelete({ _id: id, user: req.user._id });
 
     return res.status(200).json({
       status: "success",
@@ -101,7 +102,7 @@ export const UPDATE_TASK = async (req, res) => {
         .json({ status: "failed", message: "Title is required", data: null });
     }
 
-    const task = await Task.findById(id);
+    const task = await Task.findOne({ _id: id, user: req.user._id });
     if (!task) {
       return res.status(404).json({
         data: null,
