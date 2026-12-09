@@ -46,6 +46,26 @@ finished and tested, and Milestone 3 assumes both of the earlier ones are done.
 6. Error messages should be in plain English and should never expose internal
    details like stack traces or database errors to the client.
 
+## What is already given to you
+
+Only two files are kept ready in this folder, nothing else:
+
+- `package.json` — the name, the engines and the `start` / `dev` scripts are
+  already written. The `dependencies` and `devDependencies` are **deliberately
+  left empty**, because installing the correct packages is part of Step 1 of
+  Milestone 1. Once you install them with npm, these sections will fill up on
+  their own.
+- `.gitignore` — `node_modules`, `.env` and the usual log, cache and OS files
+  are already listed, so that you do not push them by mistake on day one.
+
+Do note that no `type` field is kept in `package.json`. If you decide to go with
+ES modules (`import` / `export`), then kindly add `"type": "module"` yourself. If
+you are going with CommonJS (`require`), leave it as it is. Whichever you pick,
+stick to it throughout the project.
+
+Everything else — `server.js`, the models, routes, controllers, middlewares and
+the `.env` file — has to be created by you as the milestones proceed.
+
 ## Suggested folder structure
 
 Make the folders as you need them, not all on day one:
