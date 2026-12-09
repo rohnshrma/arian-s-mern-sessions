@@ -1,10 +1,11 @@
 import { config } from "dotenv";
 import express from "express";
 import morgan from "morgan";
+import connectDB from "./config/db.js";
 
 const app = express();
-
 config();
+connectDB();
 
 const PORT = process.env.PORT || 5500;
 
