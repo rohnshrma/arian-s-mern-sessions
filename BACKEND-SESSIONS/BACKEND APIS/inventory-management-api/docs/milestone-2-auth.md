@@ -107,9 +107,10 @@ gives a proper 409 and not a 500.
 1. Write one small helper function in the controller file which takes the user
    and returns a signed token, keeping only `{ id: user._id, role: user.role }`
    in the payload. Nothing else goes in.
-2. Kindly **return** the value from this function. In our TDL code this `return`
-   is missing, so the token comes as `undefined` in the response. Do not repeat
-   that mistake — check your login response carefully for this.
+2. Kindly **return** the value from this function. If the `return` is missing,
+   the function will give back `undefined` and your response will go out with
+   no token, without showing any error. So check the register and login
+   responses carefully for this.
 
 ---
 
@@ -128,9 +129,9 @@ Steps and rules:
    **same** generic message, something like "invalid email or password", with
    401. Do not tell the attacker which one of the two was wrong.
 4. Block the login with 403 if `isActive` is false.
-5. On success send 200 with the token and the small user object. Note that our
-   TDL login mistakenly sends 201; login is not creating anything, so 200 is the
-   correct code here.
+5. On success send 200 with the token and the small user object. Do note that
+   login is not creating anything new, so 200 is the correct code here, not
+   201.
 
 **Checkpoint:** three Postman tests — correct credentials, wrong password,
 unknown email. The last two must give identical messages and a 401.
@@ -151,8 +152,8 @@ same middleware as TDL, so write it from memory first and then compare.
 5. If the user is not found, or `isActive` is false, send 401.
 6. Attach the user on `req.user` and call `next()`.
 7. The `catch` block must send 401 with a message like "invalid or expired
-   token". Remember, in TDL this catch block is empty and the request just keeps
-   hanging — your version must not do that.
+   token". Kindly do not leave this block empty, otherwise the request will just
+   keep hanging with no reply.
 
 Now protect the product routes by passing `protect` while mounting the router in
 `server.js`, exactly the way TDL does it for the task routes.

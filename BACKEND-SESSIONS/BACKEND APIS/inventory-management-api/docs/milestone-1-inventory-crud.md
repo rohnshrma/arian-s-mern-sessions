@@ -170,9 +170,10 @@ Handle these situations in the respective functions:
 6. In the `catch` block, log the error in the console and send only a short
    message to the client. Never send the whole error object out.
 
-Also note one mistake which is there in our TDL code — the `catch` block of the
-`protect` middleware is empty, so the request hangs with no response. Kindly
-make sure **every** `catch` block of yours actually sends a response.
+And one important point — kindly make sure that **every** `catch` block of
+yours actually sends a response. If a `catch` block is left empty, the request
+will keep loading forever and the client will never come to know what went
+wrong.
 
 **Checkpoint:** send a request with a missing name, then with a random string as
 the id, then with a duplicate SKU. All three should give proper 4xx responses and
